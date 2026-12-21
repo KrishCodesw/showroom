@@ -17,7 +17,7 @@ export interface ServerConfig extends StoreConfig {
 }
 
 export const DEFAULT_SERVER_CONFIG: ServerConfig = {
-  storeName: 'Bath Sudio',
+  storeName: 'Bath Studio',
   storeWhatsapp: '910000000000',
   storeReplyHours: 'As per availability',
   siteUrl: 'http://localhost:4321',

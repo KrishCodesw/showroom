@@ -1,0 +1,273 @@
+---
+export const prerender = true;
+import Base from '../layouts/Base.astro';
+import { publicConfig } from '../lib/config';
+
+const finishOptions = [
+  ['BLM', 'Black Matt'],
+  ['CP', 'Chrome Plated'],
+  ['G', 'Gold'],
+  ['BG', 'Brushed Gold'],
+  ['RG', 'Rose Gold'],
+  ['BRG', 'Brushed Rose Gold'],
+  ['GM', 'Grey Matt'],
+  ['SATIN', 'Satin'],
+  ['CRM', 'Cream Matt'],
+  ['BRM', 'Brown Matt'],
+  ['BUM', 'Blue Matt'],
+  ['GRM', 'Green Matt'],
+];
+
+const productCards = [
+  {
+    code: 'SC-9815-BLM',
+    title: 'Timeless Aesthetics Basin',
+    category: 'Basins',
+    finish: 'Black Matt',
+    finishCode: 'BLM',
+    size: '24″ × 14″',
+    price: '₹759.90',
+    image: '/images/styleguide/sc-9815-blm.jpg',
+    imageKind: 'hero',
+    available: true,
+  },
+  {
+    code: 'SC-101-CP',
+    title: 'Floor Drainer',
+    category: 'Drains & Accessories',
+    finish: 'Chrome Plated',
+    finishCode: 'CP',
+    size: '150 × 150 mm',
+    price: '₹11.90',
+    image: '/images/styleguide/sc-101-cp.jpg',
+    imageKind: 'cutout',
+    available: true,
+  },
+  {
+    code: 'SC-4007-BLM',
+    title: 'Ceiling-Mounted Shower',
+    category: 'Showers',
+    finish: 'Black Matt',
+    finishCode: 'BLM',
+    size: '19″ × 13″',
+    price: '₹459.90',
+    image: '/images/styleguide/sc-4007-blm.jpg',
+    imageKind: 'hero',
+    available: true,
+  },
+  {
+    code: 'SC-9331',
+    title: 'Art White Basin',
+    category: 'Basins',
+    finish: '',
+    finishCode: '',
+    size: '17″ × 13″',
+    price: '₹49.90',
+    image: '/images/styleguide/sc-9331.jpg',
+    imageKind: 'hero',
+    available: false,
+  },
+];
+
+const spacing = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
+---
+
+<Base title={`Design system — ${publicConfig.storeName}`} description="Phase 2 component inventory for the bathware store">
+  <main class="styleguide">
+    <div class="site-shell">
+      <section class="styleguide__intro" aria-labelledby="styleguide-title">
+        <div>
+          <p class="eyebrow">Design system / phase 02</p>
+          <h1 id="styleguide-title">A quieter way to choose fittings.</h1>
+          <p class="styleguide__lede">A calm, warm showroom built around real product photography, clear prices and decisions that feel easy on a phone.</p>
+        </div>
+        <aside class="intro-note" aria-label="System status">
+          <p class="intro-note__label">System status</p>
+          <p>Core tokens and catalogue components are ready for the first customer-facing pages.</p>
+        </aside>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="colour-title">
+        <div class="section-heading">
+          <span class="section-index">01</span>
+          <div>
+            <h2 id="colour-title">Colour tokens</h2>
+            <p>One ground, one ink, one brass action colour. Surfaces stay quiet so the fittings do the talking.</p>
+          </div>
+        </div>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-chip" style="background: var(--color-ground)"></div><strong>Ground</strong><span>#FAF8F5 · showroom</span></div>
+          <div class="token-card token-card--ink"><div class="token-chip" style="background: var(--color-ink)"></div><strong>Ink</strong><span>#18181B · type</span></div>
+          <div class="token-card token-card--action"><div class="token-chip" style="background: var(--color-action)"></div><strong>Brass</strong><span>#805900 · action</span></div>
+          <div class="token-card token-card--muted"><div class="token-chip"></div><strong>Muted</strong><span>#625F59 · secondary</span></div>
+        </div>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="type-title">
+        <div class="section-heading">
+          <span class="section-index">02</span>
+          <div>
+            <h2 id="type-title">Type and spacing</h2>
+            <p>Five sizes, tabular prices and an eight-based rhythm that keeps dense product information legible.</p>
+          </div>
+        </div>
+        <div class="type-grid" aria-label="Five type sizes">
+          <div class="type-sample type-sample--1"><span>01 / xs</span><p>SC-9815</p></div>
+          <div class="type-sample type-sample--2"><span>02 / sm</span><p>Black Matt</p></div>
+          <div class="type-sample type-sample--3"><span>03 / md</span><p>₹759.90</p></div>
+          <div class="type-sample type-sample--4"><span>04 / lg</span><p>Basins</p></div>
+          <div class="type-sample type-sample--5"><span>05 / xl</span><p>Quiet</p></div>
+        </div>
+        <div class="spacing-grid" aria-label="Spacing scale" style="margin-top: var(--space-8)">
+          {spacing.map((size) => (
+            <div class="spacing-item"><div class="spacing-block" style={{ '--space': `${size * 4}px` }}></div><span>{size}</span></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="finish-title">
+        <div class="section-heading">
+          <span class="section-index">03</span>
+          <div>
+            <h2 id="finish-title">Finish swatches</h2>
+            <p>Swatches stay tactile and named. The selected finish is always communicated in text as well as colour.</p>
+          </div>
+        </div>
+        <div class="finish-grid">
+          {finishOptions.map(([code, label], index) => (
+            <button class:list={["finish-option", { 'is-selected': index === 0 }]} type="button" data-finish={label} aria-pressed={index === 0}>
+              <span class="swatch-button" data-swatch={code} aria-hidden="true"></span>
+              <span>{code}</span>
+            </button>
+          ))}
+        </div>
+        <p class="finish-selection" id="finish-selection" aria-live="polite">Selected: Black Matt</p>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="product-title">
+        <div class="section-heading">
+          <span class="section-index">04</span>
+          <div>
+            <h2 id="product-title">Product cards</h2>
+            <p>Real catalogue imagery, explicit finishes and a clear action. The low-resolution cutout stays close to its natural size.</p>
+          </div>
+        </div>
+        <div class="product-grid">
+          {productCards.map((product) => (
+            <article class:list={["product-card", { 'product-card--unavailable': !product.available }]}>
+              <div class:list={["product-card__media", { 'product-card__media--hero': product.imageKind === 'hero', 'product-card__media--cutout': product.imageKind === 'cutout' }]}>
+                <img src={product.image} alt={`${product.title}, ${product.finish || 'unavailable finish'}`} width="640" height="480" loading="lazy" />
+              </div>
+              <div class="product-card__body">
+                <span class="product-card__meta">{product.category} · {product.code}</span>
+                <h3 class="product-card__title">{product.title}</h3>
+                <p class="product-card__finish">
+                  {product.finishCode && <span class="swatch" data-swatch={product.finishCode} aria-hidden="true"></span>}
+                  {product.finish || 'Finish not specified'} · {product.size}
+                </p>
+                <div class="product-card__footer">
+                  <p class="product-card__price price">{product.price}</p>
+                  {product.available ? <button class="button" type="button">Add</button> : <button class="button button--quiet" type="button">Check availability</button>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="controls-title">
+        <div class="section-heading">
+          <span class="section-index">05</span>
+          <div>
+            <h2 id="controls-title">Controls in context</h2>
+            <p>Touch-first controls keep the most common actions within a thumb’s reach.</p>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-demo">
+            <p class="component-demo__label">Quantity stepper</p>
+            <div class="stepper" data-stepper>
+              <button type="button" data-step="down" aria-label="Decrease quantity">−</button>
+              <input type="number" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity" />
+              <button type="button" data-step="up" aria-label="Increase quantity">+</button>
+            </div>
+            <p class="component-demo__label">Bottom-sheet preview</p>
+            <div class="demo-sheet" aria-label="Filter sheet preview">
+              <div class="demo-sheet__handle" aria-hidden="true"></div>
+              <h3>Filter by finish</h3>
+              <p>Results update as a customer makes a choice.</p>
+              <button class="button button--dark" type="button">Show 42 products</button>
+            </div>
+          </div>
+          <div class="component-demo">
+            <p class="component-demo__label">Button hierarchy</p>
+            <button class="button" type="button">Primary action</button>
+            <button class="button button--dark" type="button">Dark action</button>
+            <button class="button button--quiet" type="button">Quiet action</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="states-title">
+        <div class="section-heading">
+          <span class="section-index">06</span>
+          <div>
+            <h2 id="states-title">Designed states</h2>
+            <p>Every moment has a useful next step. No silent failures, fake urgency or decorative loading screens.</p>
+          </div>
+        </div>
+        <div class="state-grid">
+          <div class="state-card"><div class="state-mark state-mark--available" aria-hidden="true"></div><h3>Available</h3><p>Add to cart stays one tap away.</p></div>
+          <div class="state-card"><div class="state-mark state-mark--unavailable" aria-hidden="true"></div><h3>Unavailable</h3><p>Check availability opens WhatsApp.</p></div>
+          <div class="state-card"><div class="state-mark state-mark--loading" aria-hidden="true"></div><h3>Loading</h3><p>Reserved space prevents layout shift.</p></div>
+          <div class="state-card"><div class="state-mark state-mark--empty" aria-hidden="true"></div><h3>Empty</h3><p>Clear the filter or browse all fittings.</p></div>
+          <div class="state-card state-card--error"><div class="state-mark state-mark--error" aria-hidden="true"></div><h3>Error</h3><p>Something went wrong. Try again.</p></div>
+          <div class="state-card state-card--offline"><div class="state-mark state-mark--offline" aria-hidden="true"></div><h3>Offline</h3><p>Saved cart stays on this device.</p></div>
+          <div class="state-card state-card--error"><div class="state-mark state-mark--order-failed" aria-hidden="true"></div><h3>Order not saved</h3><p>Keep details and retry without losing the cart.</p></div>
+          <div class="state-card"><div class="state-mark state-mark--whatsapp" aria-hidden="true"></div><h3>WhatsApp did not open</h3><p>Copy the message or try again.</p></div>
+        </div>
+      </section>
+
+      <section class="showcase-section" aria-labelledby="responsive-title">
+        <div class="section-heading">
+          <span class="section-index">07</span>
+          <div>
+            <h2 id="responsive-title">Responsive by default</h2>
+            <p>Designed at 360px first, then given room to breathe on larger screens.</p>
+          </div>
+        </div>
+        <ul class="breakpoint-list">
+          <li>360px<br /><strong>phone</strong></li>
+          <li>390px<br /><strong>phone</strong></li>
+          <li>768px<br /><strong>tablet</strong></li>
+          <li>1280px<br /><strong>desktop</strong></li>
+          <li>1920px<br /><strong>wide</strong></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-finish]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-finish]').forEach((item) => {
+          item.classList.toggle('is-selected', item === button);
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+        const selection = document.querySelector('#finish-selection');
+        if (selection) selection.textContent = `Selected: ${button.dataset.finish}`;
+      });
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((stepper) => {
+      const input = stepper.querySelector<HTMLInputElement>('input');
+      stepper.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (!input) return;
+          const delta = button.dataset.step === 'up' ? 1 : -1;
+          const next = Math.max(Number(input.min), Math.min(Number(input.max), Number(input.value) + delta));
+          input.value = String(next);
+        });
+      });
+    });
+  </script>
+</Base>

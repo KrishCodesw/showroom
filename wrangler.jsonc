@@ -12,7 +12,7 @@
     "enabled": true
   },
   "vars": {
-    "STORE_NAME": "Bath Sudio",
+    "STORE_NAME": "Bath Studio",
     "STORE_WHATSAPP": "910000000000",
     "STORE_REPLY_HOURS": "As per availability",
     "PUBLIC_SITE_URL": "http://localhost:4321",

@@ -1,0 +1,516 @@
+{
+  "brandName": "SCUBA",
+  "products": [
+    {
+      "code": "SC-4033-BG",
+      "slug": "scuba-sc-4033-bg",
+      "brandName": "SCUBA",
+      "name": "Ceiling-Mounted Diamond Design Shower (S.S. 304), Brushed Gold, 19”x13”",
+      "title": "SCUBA Ceiling-Mounted Diamond Design Shower (S.S. 304), Brushed Gold, 19”x13” — SC-4033-BG",
+      "categorySlug": "showers",
+      "categoryName": "Showers",
+      "variantId": 358,
+      "finishLabel": "Brushed Gold",
+      "finishCode": "BG",
+      "finishSwatch": {
+        "color": "#b99a63",
+        "unknown": false
+      },
+      "sizeLabel": "19”x13”",
+      "mrpPaise": 3999000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": null,
+      "image": {
+        "url": "/images/styleguide/sc-4033-bg.jpg",
+        "width": 1792,
+        "height": 2400,
+        "kind": "hero",
+        "isLowRes": false,
+        "alt": "SCUBA Ceiling-Mounted Diamond Design Shower (S.S. 304), Brushed Gold, 19”x13” — SC-4033-BG"
+      }
+    },
+    {
+      "code": "SC-5020-GM",
+      "slug": "scuba-sc-5020-gm",
+      "brandName": "SCUBA",
+      "name": "Wall Mounted Wooden with Ceramic Washbasin (Half Pedestal), Grey Matt, 20”x20”x18”",
+      "title": "SCUBA Wall Mounted Wooden with Ceramic Washbasin (Half Pedestal), Grey Matt, 20”x20”x18” — SC-5020-GM",
+      "categorySlug": "basins",
+      "categoryName": "Basins",
+      "variantId": 371,
+      "finishLabel": "Grey Matt",
+      "finishCode": "GM",
+      "finishSwatch": {
+        "color": "#7c7f82",
+        "unknown": false
+      },
+      "sizeLabel": "20”x20”x18”",
+      "mrpPaise": 6499000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": null,
+      "image": {
+        "url": "/images/styleguide/sc-5020-gm.jpg",
+        "width": 907,
+        "height": 1313,
+        "kind": "hero",
+        "isLowRes": false,
+        "alt": "SCUBA Wall Mounted Wooden with Ceramic Washbasin (Half Pedestal), Grey Matt, 20”x20”x18” — SC-5020-GM"
+      }
+    },
+    {
+      "code": "SC-9815-BLM",
+      "slug": "scuba-sc-9815-blm",
+      "brandName": "SCUBA",
+      "name": "Timeless Aesthetics Basin, Black Matt, 24”x14”",
+      "title": "SCUBA Timeless Aesthetics Basin, Black Matt, 24”x14” — SC-9815-BLM",
+      "categorySlug": "basins",
+      "categoryName": "Basins",
+      "variantId": 1104,
+      "finishLabel": "Black Matt",
+      "finishCode": "BLM",
+      "finishSwatch": {
+        "color": "#1e1e1e",
+        "unknown": false
+      },
+      "sizeLabel": "24”x14”",
+      "mrpPaise": 1499000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": "low-res photo",
+      "image": {
+        "url": "/images/styleguide/sc-9815-blm.jpg",
+        "width": 182,
+        "height": 100,
+        "kind": "cutout",
+        "isLowRes": true,
+        "alt": "SCUBA Timeless Aesthetics Basin, Black Matt, 24”x14” — SC-9815-BLM"
+      }
+    },
+    {
+      "code": "SC-9822-RG",
+      "slug": "scuba-sc-9822-rg",
+      "brandName": "SCUBA",
+      "name": "Timeless Aesthetics Basin, Rose Gold, 16”x16”",
+      "title": "SCUBA Timeless Aesthetics Basin, Rose Gold, 16”x16” — SC-9822-RG",
+      "categorySlug": "basins",
+      "categoryName": "Basins",
+      "variantId": 1124,
+      "finishLabel": "Rose Gold",
+      "finishCode": "RG",
+      "finishSwatch": {
+        "color": "#c48f7b",
+        "unknown": false
+      },
+      "sizeLabel": "16”x16”",
+      "mrpPaise": 1599000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": "low-res photo",
+      "image": {
+        "url": "/images/styleguide/sc-9822-rg.jpg",
+        "width": 161,
+        "height": 117,
+        "kind": "cutout",
+        "isLowRes": true,
+        "alt": "SCUBA Timeless Aesthetics Basin, Rose Gold, 16”x16” — SC-9822-RG"
+      }
+    },
+    {
+      "code": "SC-6301-G",
+      "slug": "scuba-sc-6301-g",
+      "brandName": "SCUBA",
+      "name": "Angle Valve, Gold",
+      "title": "SCUBA Angle Valve, Gold — SC-6301-G",
+      "categorySlug": "drains-accessories",
+      "categoryName": "Drains & Accessories",
+      "variantId": 425,
+      "finishLabel": "Gold",
+      "finishCode": "G",
+      "finishSwatch": {
+        "color": "#c7a25a",
+        "unknown": false
+      },
+      "sizeLabel": null,
+      "mrpPaise": 129000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": null,
+      "image": {
+        "url": "/images/styleguide/sc-6301-g.jpg",
+        "width": 814,
+        "height": 1091,
+        "kind": "hero",
+        "isLowRes": false,
+        "alt": "SCUBA Angle Valve, Gold — SC-6301-G"
+      }
+    },
+    {
+      "code": "SC-9331",
+      "slug": "scuba-sc-9331",
+      "brandName": "SCUBA",
+      "name": "Resin Transparent Pedestal Basin, 18”x 18”x 34”",
+      "title": "SCUBA Resin Transparent Pedestal Basin, 18”x 18”x 34” — SC-9331",
+      "categorySlug": "basins",
+      "categoryName": "Basins",
+      "variantId": 637,
+      "finishLabel": null,
+      "finishCode": null,
+      "finishSwatch": {
+        "color": "#d8d2c7",
+        "unknown": true
+      },
+      "sizeLabel": "18”x 18”x 34”",
+      "mrpPaise": 12099000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": null,
+      "image": {
+        "url": "/images/styleguide/sc-9331.jpg",
+        "width": 961,
+        "height": 1160,
+        "kind": "hero",
+        "isLowRes": false,
+        "alt": "SCUBA Resin Transparent Pedestal Basin, 18”x 18”x 34” — SC-9331"
+      }
+    },
+    {
+      "code": "SC-911-RBR",
+      "slug": "scuba-sc-911-rbr",
+      "brandName": "SCUBA",
+      "name": "Metallic (S.S. 304) Pedestal Basin, RBR, 16”x 16”x 33”",
+      "title": "SCUBA Metallic (S.S. 304) Pedestal Basin, RBR, 16”x 16”x 33” — SC-911-RBR",
+      "categorySlug": "basins",
+      "categoryName": "Basins",
+      "variantId": 516,
+      "finishLabel": "RBR",
+      "finishCode": "RBR",
+      "finishSwatch": {
+        "color": "#d8d2c7",
+        "unknown": true
+      },
+      "sizeLabel": "16”x 16”x 33”",
+      "mrpPaise": 8599000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": null,
+      "image": {
+        "url": "/images/styleguide/sc-911-rbr.jpg",
+        "width": 1584,
+        "height": 672,
+        "kind": "hero",
+        "isLowRes": false,
+        "alt": "SCUBA Metallic (S.S. 304) Pedestal Basin, RBR, 16”x 16”x 33” — SC-911-RBR"
+      }
+    },
+    {
+      "code": "SC-9815-WHITE",
+      "slug": "scuba-sc-9815-white",
+      "brandName": "SCUBA",
+      "name": "Timeless Aesthetics Basin, White, 24”x14”",
+      "title": "SCUBA Timeless Aesthetics Basin, White, 24”x14” — SC-9815-WHITE",
+      "categorySlug": "basins",
+      "categoryName": "Basins",
+      "variantId": 1115,
+      "finishLabel": "White",
+      "finishCode": "WHITE",
+      "finishSwatch": {
+        "color": "#f2f0ea",
+        "unknown": false
+      },
+      "sizeLabel": "24”x14”",
+      "mrpPaise": 1299000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": "low-res photo",
+      "image": {
+        "url": "/images/styleguide/sc-9815-white.jpg",
+        "width": 181,
+        "height": 99,
+        "kind": "cutout",
+        "isLowRes": true,
+        "alt": "SCUBA Timeless Aesthetics Basin, White, 24”x14” — SC-9815-WHITE"
+      }
+    }
+  ],
+  "finishFamily": {
+    "name": "Timeless Aesthetics Basin, Black Matt, 24”x14”",
+    "sizeLabel": "24”x14”",
+    "options": [
+      {
+        "code": "SC-9815-BLM",
+        "slug": "scuba-sc-9815-blm",
+        "brandName": "SCUBA",
+        "name": "Timeless Aesthetics Basin, Black Matt, 24”x14”",
+        "title": "SCUBA Timeless Aesthetics Basin, Black Matt, 24”x14” — SC-9815-BLM",
+        "categorySlug": "basins",
+        "categoryName": "Basins",
+        "variantId": 1104,
+        "finishLabel": "Black Matt",
+        "finishCode": "BLM",
+        "finishSwatch": {
+          "color": "#1e1e1e",
+          "unknown": false
+        },
+        "sizeLabel": "24”x14”",
+        "mrpPaise": 1499000,
+        "sellingPricePaise": null,
+        "available": true,
+        "status": "published",
+        "reviewFlags": "low-res photo",
+        "image": {
+          "url": "/images/styleguide/sc-9815-blm.jpg",
+          "width": 182,
+          "height": 100,
+          "kind": "cutout",
+          "isLowRes": true,
+          "alt": "SCUBA Timeless Aesthetics Basin, Black Matt, 24”x14” — SC-9815-BLM"
+        }
+      },
+      {
+        "code": "SC-9815-BRM",
+        "slug": "scuba-sc-9815-brm",
+        "brandName": "SCUBA",
+        "name": "Timeless Aesthetics Basin, Brown Matt, 24”x14”",
+        "title": "SCUBA Timeless Aesthetics Basin, Brown Matt, 24”x14” — SC-9815-BRM",
+        "categorySlug": "basins",
+        "categoryName": "Basins",
+        "variantId": 1107,
+        "finishLabel": "Brown Matt",
+        "finishCode": "BRM",
+        "finishSwatch": {
+          "color": "#6b4a3a",
+          "unknown": false
+        },
+        "sizeLabel": "24”x14”",
+        "mrpPaise": 1499000,
+        "sellingPricePaise": null,
+        "available": true,
+        "status": "published",
+        "reviewFlags": "low-res photo",
+        "image": {
+          "url": "/images/styleguide/sc-9815-brm.jpg",
+          "width": 170,
+          "height": 110,
+          "kind": "cutout",
+          "isLowRes": true,
+          "alt": "SCUBA Timeless Aesthetics Basin, Brown Matt, 24”x14” — SC-9815-BRM"
+        }
+      },
+      {
+        "code": "SC-9815-GM",
+        "slug": "scuba-sc-9815-gm",
+        "brandName": "SCUBA",
+        "name": "Timeless Aesthetics Basin, Grey Matt, 24”x14”",
+        "title": "SCUBA Timeless Aesthetics Basin, Grey Matt, 24”x14” — SC-9815-GM",
+        "categorySlug": "basins",
+        "categoryName": "Basins",
+        "variantId": 1110,
+        "finishLabel": "Grey Matt",
+        "finishCode": "GM",
+        "finishSwatch": {
+          "color": "#7c7f82",
+          "unknown": false
+        },
+        "sizeLabel": "24”x14”",
+        "mrpPaise": 1499000,
+        "sellingPricePaise": null,
+        "available": true,
+        "status": "published",
+        "reviewFlags": "low-res photo",
+        "image": {
+          "url": "/images/styleguide/sc-9815-gm.jpg",
+          "width": 171,
+          "height": 112,
+          "kind": "cutout",
+          "isLowRes": true,
+          "alt": "SCUBA Timeless Aesthetics Basin, Grey Matt, 24”x14” — SC-9815-GM"
+        }
+      },
+      {
+        "code": "SC-9815-RG",
+        "slug": "scuba-sc-9815-rg",
+        "brandName": "SCUBA",
+        "name": "Timeless Aesthetics Basin, Rose Gold, 24”x14”",
+        "title": "SCUBA Timeless Aesthetics Basin, Rose Gold, 24”x14” — SC-9815-RG",
+        "categorySlug": "basins",
+        "categoryName": "Basins",
+        "variantId": 1113,
+        "finishLabel": "Rose Gold",
+        "finishCode": "RG",
+        "finishSwatch": {
+          "color": "#c48f7b",
+          "unknown": false
+        },
+        "sizeLabel": "24”x14”",
+        "mrpPaise": 1799000,
+        "sellingPricePaise": null,
+        "available": true,
+        "status": "published",
+        "reviewFlags": "low-res photo",
+        "image": {
+          "url": "/images/styleguide/sc-9815-rg.jpg",
+          "width": 191,
+          "height": 102,
+          "kind": "cutout",
+          "isLowRes": true,
+          "alt": "SCUBA Timeless Aesthetics Basin, Rose Gold, 24”x14” — SC-9815-RG"
+        }
+      },
+      {
+        "code": "SC-9815-G",
+        "slug": "scuba-sc-9815-g",
+        "brandName": "SCUBA",
+        "name": "Timeless Aesthetics Basin, Gold, 24”x14”",
+        "title": "SCUBA Timeless Aesthetics Basin, Gold, 24”x14” — SC-9815-G",
+        "categorySlug": "basins",
+        "categoryName": "Basins",
+        "variantId": 1109,
+        "finishLabel": "Gold",
+        "finishCode": "G",
+        "finishSwatch": {
+          "color": "#c7a25a",
+          "unknown": false
+        },
+        "sizeLabel": "24”x14”",
+        "mrpPaise": 1799000,
+        "sellingPricePaise": null,
+        "available": true,
+        "status": "published",
+        "reviewFlags": "low-res photo",
+        "image": {
+          "url": "/images/styleguide/sc-9815-g.jpg",
+          "width": 185,
+          "height": 101,
+          "kind": "cutout",
+          "isLowRes": true,
+          "alt": "SCUBA Timeless Aesthetics Basin, Gold, 24”x14” — SC-9815-G"
+        }
+      },
+      {
+        "code": "SC-9815-WG",
+        "slug": "scuba-sc-9815-wg",
+        "brandName": "SCUBA",
+        "name": "Timeless Aesthetics Basin, White, 24”x14”",
+        "title": "SCUBA Timeless Aesthetics Basin, White, 24”x14” — SC-9815-WG",
+        "categorySlug": "basins",
+        "categoryName": "Basins",
+        "variantId": 1114,
+        "finishLabel": "White",
+        "finishCode": "WG",
+        "finishSwatch": {
+          "color": "#d8d2c7",
+          "unknown": true
+        },
+        "sizeLabel": "24”x14”",
+        "mrpPaise": 1799000,
+        "sellingPricePaise": null,
+        "available": true,
+        "status": "published",
+        "reviewFlags": null,
+        "image": {
+          "url": "/images/styleguide/sc-9815-wg.jpg",
+          "width": 1086,
+          "height": 461,
+          "kind": "hero",
+          "isLowRes": false,
+          "alt": "SCUBA Timeless Aesthetics Basin, White, 24”x14” — SC-9815-WG"
+        }
+      }
+    ]
+  },
+  "extra": {
+    "SC-4008-BG": {
+      "code": "SC-4008-BG",
+      "slug": "scuba-sc-4008-bg",
+      "brandName": "SCUBA",
+      "name": "Ceiling-Mounted Shower (S.S. 304), Brushed Gold, 15” X 10”",
+      "title": "SCUBA Ceiling-Mounted Shower (S.S. 304), Brushed Gold, 15” X 10” — SC-4008-BG",
+      "categorySlug": "showers",
+      "categoryName": "Showers",
+      "variantId": 330,
+      "finishLabel": "Brushed Gold",
+      "finishCode": "BG",
+      "finishSwatch": {
+        "color": "#b99a63",
+        "unknown": false
+      },
+      "sizeLabel": "15” X 10”",
+      "mrpPaise": 2499000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "unpublished",
+      "reviewFlags": "no photo",
+      "image": null
+    },
+    "SC-4007-BLM": {
+      "code": "SC-4007-BLM",
+      "slug": "scuba-sc-4007-blm",
+      "brandName": "SCUBA",
+      "name": "Ceiling-Mounted Shower (S.S. 304), Black Matt, 19”x13”",
+      "title": "SCUBA Ceiling-Mounted Shower (S.S. 304), Black Matt, 19”x13” — SC-4007-BLM",
+      "categorySlug": "showers",
+      "categoryName": "Showers",
+      "variantId": 327,
+      "finishLabel": "Black Matt",
+      "finishCode": "BLM",
+      "finishSwatch": {
+        "color": "#1e1e1e",
+        "unknown": false
+      },
+      "sizeLabel": "19”x13”",
+      "mrpPaise": 3199000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": null,
+      "image": {
+        "url": "/images/styleguide/sc-4007-blm.jpg",
+        "width": 1078,
+        "height": 799,
+        "kind": "hero",
+        "isLowRes": false,
+        "alt": "SCUBA Ceiling-Mounted Shower (S.S. 304), Black Matt, 19”x13” — SC-4007-BLM"
+      }
+    },
+    "SC-101-CP": {
+      "code": "SC-101-CP",
+      "slug": "scuba-sc-101-cp",
+      "brandName": "SCUBA",
+      "name": "Pop Up Floor Drainer/Tile Insert, Chrome Plated, 150 x 150mm",
+      "title": "SCUBA Pop Up Floor Drainer/Tile Insert, Chrome Plated, 150 x 150mm — SC-101-CP",
+      "categorySlug": "drains-accessories",
+      "categoryName": "Drains & Accessories",
+      "variantId": 32,
+      "finishLabel": "Chrome Plated",
+      "finishCode": "CP",
+      "finishSwatch": {
+        "color": "#c9ccd0",
+        "unknown": false
+      },
+      "sizeLabel": "150 x 150mm",
+      "mrpPaise": 125000,
+      "sellingPricePaise": null,
+      "available": true,
+      "status": "published",
+      "reviewFlags": "low-res photo",
+      "image": {
+        "url": "/images/styleguide/sc-101-cp.jpg",
+        "width": 111,
+        "height": 55,
+        "kind": "cutout",
+        "isLowRes": true,
+        "alt": "SCUBA Pop Up Floor Drainer/Tile Insert, Chrome Plated, 150 x 150mm — SC-101-CP"
+      }
+    }
+  }
+}
