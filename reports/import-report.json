@@ -1,0 +1,407 @@
+{
+  "generatedAt": "2026-12-21T07:19:58.330Z",
+  "source": {
+    "file": "data/raw/scuba_all_products.csv",
+    "hash": "72ac5071742982a67e42506040b6f142ff183b7c0ac1a6f653610ebfc458b6c1",
+    "brand": "SCUBA"
+  },
+  "counts": {
+    "inputRows": 1280,
+    "uniqueProducts": 1280,
+    "duplicateRowsMerged": 0,
+    "published": 919,
+    "unpublished": 361,
+    "withImage": 1268,
+    "missingImage": 12
+  },
+  "publication": {
+    "published": 919,
+    "publishedClean": 224,
+    "publishedLowResOnly": 695,
+    "unpublished": 361,
+    "unpublishedBlankPrice": 100,
+    "unpublishedBlankPriceOnly": 0,
+    "unpublishedBlockingFlags": 261,
+    "unpublishedBlankPriceAndFlags": 100
+  },
+  "price": {
+    "withMrp": 1180,
+    "blankMrp": 100,
+    "invalidMrp": 0,
+    "withSellingPrice": 0,
+    "blankSellingPrice": 1280,
+    "invalidSellingPrice": 0,
+    "sellingAboveMrp": 0,
+    "blankSellingMeansMrp": 1180
+  },
+  "images": {
+    "withImage": 1268,
+    "missingImage": 12,
+    "hero": 242,
+    "cutout": 1026,
+    "lowRes": 1025,
+    "gte400": 243,
+    "minWidth": 24,
+    "medianWidth": 157,
+    "maxWidth": 3168,
+    "missingManifestEntries": 0
+  },
+  "flags": {
+    "check price": 215,
+    "low-res photo": 1025,
+    "several prices on page: enter by hand": 85,
+    "code appears 2 times": 28,
+    "code appears 4 times": 3,
+    "no price matched": 15,
+    "check photo": 14,
+    "no photo": 12,
+    "code appears 7 times": 2,
+    "code appears 3 times": 3
+  },
+  "flagCombinations": [
+    {
+      "flags": "low-res photo",
+      "count": 695
+    },
+    {
+      "flags": "(no flags)",
+      "count": 224
+    },
+    {
+      "flags": "check price; low-res photo",
+      "count": 208
+    },
+    {
+      "flags": "several prices on page: enter by hand; low-res photo",
+      "count": 67
+    },
+    {
+      "flags": "no price matched; low-res photo",
+      "count": 15
+    },
+    {
+      "flags": "check photo; low-res photo",
+      "count": 11
+    },
+    {
+      "flags": "code appears 2 times; low-res photo",
+      "count": 11
+    },
+    {
+      "flags": "no photo",
+      "count": 10
+    },
+    {
+      "flags": "several prices on page: enter by hand",
+      "count": 9
+    },
+    {
+      "flags": "several prices on page: enter by hand; code appears 2 times; low-res photo",
+      "count": 8
+    },
+    {
+      "flags": "code appears 2 times",
+      "count": 6
+    },
+    {
+      "flags": "check price; check photo; low-res photo",
+      "count": 3
+    },
+    {
+      "flags": "code appears 4 times; low-res photo",
+      "count": 3
+    },
+    {
+      "flags": "check price; code appears 2 times; low-res photo",
+      "count": 2
+    },
+    {
+      "flags": "check price; no photo",
+      "count": 2
+    },
+    {
+      "flags": "code appears 3 times; low-res photo",
+      "count": 2
+    },
+    {
+      "flags": "code appears 7 times",
+      "count": 2
+    },
+    {
+      "flags": "code appears 3 times",
+      "count": 1
+    },
+    {
+      "flags": "several prices on page: enter by hand; code appears 2 times",
+      "count": 1
+    }
+  ],
+  "categories": {
+    "targets": {
+      "faucets": 287,
+      "drains-accessories": 138,
+      "kitchen": 5,
+      "basins": 701,
+      "showers": 71,
+      "toilets": 78
+    },
+    "confidence": {
+      "high": 1208,
+      "medium": 72
+    },
+    "mediumConfidence": [
+      {
+        "sourceCategory": "Pull-Out Faucet",
+        "slug": "faucets",
+        "count": 31,
+        "note": "Could be a kitchen sink mixer; default is Faucets until reviewed."
+      },
+      {
+        "sourceCategory": "Jet Spray",
+        "slug": "drains-accessories",
+        "count": 8,
+        "note": "Toilet health-faucet spray; grouped with Drains & Accessories as a bathroom fitting accessory."
+      },
+      {
+        "sourceCategory": "Wall-Mounted Movable Sink Cock",
+        "slug": "faucets",
+        "count": 7,
+        "note": "Sink cock could be a kitchen tap; default is Faucets until reviewed."
+      },
+      {
+        "sourceCategory": "Pull-Out Mixer With ARO Connection",
+        "slug": "faucets",
+        "count": 6,
+        "note": "Basin mixer with drinking-water ARO connection; default is Faucets."
+      },
+      {
+        "sourceCategory": "Bathtub Standing Faucet with Telephone Shower",
+        "slug": "faucets",
+        "count": 4,
+        "note": "Bathtub faucet that includes a telephone shower; default is Faucets."
+      },
+      {
+        "sourceCategory": "Two Function Bathroom Diverter Concept",
+        "slug": "showers",
+        "count": 4,
+        "note": "Shower diverter; default is Showers."
+      },
+      {
+        "sourceCategory": "Drinking Water ARO Tap",
+        "slug": "kitchen",
+        "count": 3,
+        "note": "Drinking-water tap; default is Kitchen until reviewed."
+      },
+      {
+        "sourceCategory": "Hand Dryer",
+        "slug": "drains-accessories",
+        "count": 3,
+        "note": "Bathroom accessory; grouped with Drains & Accessories until reviewed."
+      },
+      {
+        "sourceCategory": "Bath Chair",
+        "slug": "drains-accessories",
+        "count": 2,
+        "note": "Bathroom accessory; grouped with Drains & Accessories until reviewed."
+      },
+      {
+        "sourceCategory": "Table Mounted Swan Neck",
+        "slug": "faucets",
+        "count": 2,
+        "note": "Swan-neck tap could be a kitchen sink tap; default is Faucets until reviewed."
+      },
+      {
+        "sourceCategory": "Digital Faucet with Kitchen Sink (S.S 304)",
+        "slug": "kitchen",
+        "count": 1,
+        "note": "Kitchen sink with digital faucet; grouped under Kitchen."
+      },
+      {
+        "sourceCategory": "WUDU Basin",
+        "slug": "basins",
+        "count": 1,
+        "note": "Wudu wash basin; default is Basins."
+      }
+    ]
+  },
+  "finishes": {
+    "none": 218,
+    "canonical": 746,
+    "raw": 300,
+    "conflict": 16,
+    "conflicts": [
+      {
+        "code": "SC-1104-BRG",
+        "rawFinish": "BRUSH GOLD",
+        "finishCode": "BRG",
+        "label": "BRUSH GOLD"
+      },
+      {
+        "code": "SC-1104-G",
+        "rawFinish": "BLACK MATT",
+        "finishCode": "G",
+        "label": "BLACK MATT"
+      },
+      {
+        "code": "SC-1104-RG",
+        "rawFinish": "GREY",
+        "finishCode": "RG",
+        "label": "GREY"
+      },
+      {
+        "code": "SC-1151-BRG",
+        "rawFinish": "GOLD",
+        "finishCode": "BRG",
+        "label": "GOLD"
+      },
+      {
+        "code": "SC-1152-BRG",
+        "rawFinish": "GOLD",
+        "finishCode": "BRG",
+        "label": "GOLD"
+      },
+      {
+        "code": "SC-1185-BRG",
+        "rawFinish": "GOLD",
+        "finishCode": "BRG",
+        "label": "GOLD"
+      },
+      {
+        "code": "SC-1202-CP",
+        "rawFinish": "BRUSH GOLD",
+        "finishCode": "CP",
+        "label": "BRUSH GOLD"
+      },
+      {
+        "code": "SC-1202-GM",
+        "rawFinish": "CHROME",
+        "finishCode": "GM",
+        "label": "CHROME"
+      },
+      {
+        "code": "SC-1213-BG",
+        "rawFinish": "GOLD",
+        "finishCode": "BG",
+        "label": "GOLD"
+      },
+      {
+        "code": "SC-1213-BLM",
+        "rawFinish": "BRUSH GOLD",
+        "finishCode": "BLM",
+        "label": "BRUSH GOLD"
+      },
+      {
+        "code": "SC-3360-BG",
+        "rawFinish": "GREY",
+        "finishCode": "BG",
+        "label": "GREY"
+      },
+      {
+        "code": "SC-3360-BLM",
+        "rawFinish": "CHROME",
+        "finishCode": "BLM",
+        "label": "CHROME"
+      },
+      {
+        "code": "SC-3360-GM",
+        "rawFinish": "BLACK MATT",
+        "finishCode": "GM",
+        "label": "BLACK MATT"
+      },
+      {
+        "code": "SC-6301-BRG",
+        "rawFinish": "GOLD",
+        "finishCode": "BRG",
+        "label": "GOLD"
+      },
+      {
+        "code": "SC-9647-BG",
+        "rawFinish": "BLACK",
+        "finishCode": "BG",
+        "label": "BLACK"
+      },
+      {
+        "code": "SC-983-BRG",
+        "rawFinish": "BLACK",
+        "finishCode": "BRG",
+        "label": "BLACK"
+      }
+    ]
+  },
+  "stock": {
+    "nonBlankValuesIgnored": 0
+  },
+  "duplicates": {
+    "duplicateRowsMerged": 0,
+    "details": []
+  },
+  "warnings": [],
+  "baseline": {
+    "baseline": {
+      "totalRows": 1280,
+      "published": 903,
+      "unpublished": 377,
+      "withImage": 1241,
+      "imagesGte400": 243,
+      "imagesLt400": 998,
+      "lowResPhotoFlag": 998
+    },
+    "current": {
+      "totalRows": 1280,
+      "published": 919,
+      "unpublished": 361,
+      "withImage": 1268,
+      "imagesGte400": 243,
+      "imagesLt400": 1025,
+      "lowResPhotoFlag": 1025
+    },
+    "delta": {
+      "published": 16,
+      "unpublished": -16,
+      "withImage": 27,
+      "imagesGte400": 0,
+      "imagesLt400": 27,
+      "lowResPhotoFlag": 27
+    },
+    "newlyPublished": [
+      "SC-1185-BG",
+      "SC-1185-BLM",
+      "SC-1185-BRG",
+      "SC-1185-RG",
+      "SC-3102-BCP",
+      "SC-3102-BG",
+      "SC-3102-BLM",
+      "SC-3102-BRG",
+      "SC-3102-DB",
+      "SC-3102-G",
+      "SC-3102-RG",
+      "SC-3360-BG",
+      "SC-3360-GM",
+      "SC-4007-BLM",
+      "SC-4009-BG",
+      "SC-4011-CP",
+      "SC-4012-CP",
+      "SC-6202-BLM"
+    ],
+    "newlyUnpublished": [
+      "SC-4012-RG",
+      "SC-9715"
+    ],
+    "note": "Deltas come from the improved PDF extraction (recovered/corrected photos and conflicting duplicate codes). See reports/extraction-report.json for the per-code explanation."
+  },
+  "database": {
+    "runId": 4,
+    "totalRows": 1280,
+    "uniqueProducts": 1280,
+    "inserted": 0,
+    "updated": 0,
+    "unchanged": 1280,
+    "skipped": 0,
+    "staleInDatabase": 0,
+    "published": 919,
+    "unpublished": 361,
+    "variants": 1280,
+    "images": 1268,
+    "productsInDatabase": 1280
+  }
+}

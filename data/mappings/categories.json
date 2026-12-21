@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "notes": "Editable mapping of every source category string to one of the six storefront groups. Ambiguous entries have confidence \"medium\" and a note; edit freely, no code change needed. Re-run the importer after editing.",
+  "targets": [
+    {
+      "slug": "basins",
+      "name": "Basins",
+      "sortOrder": 1
+    },
+    {
+      "slug": "toilets",
+      "name": "Toilets",
+      "sortOrder": 2
+    },
+    {
+      "slug": "faucets",
+      "name": "Faucets",
+      "sortOrder": 3
+    },
+    {
+      "slug": "showers",
+      "name": "Showers",
+      "sortOrder": 4
+    },
+    {
+      "slug": "kitchen",
+      "name": "Kitchen",
+      "sortOrder": 5
+    },
+    {
+      "slug": "drains-accessories",
+      "name": "Drains & Accessories",
+      "sortOrder": 6
+    }
+  ],
+  "categories": {
+    "30mm Slim Shower Channel Drainer": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "50mm Slim Shower Tile Insert": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Acrylic Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Angle Valve": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Art White Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Artificial Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Artificial Stone Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Artificial Stone Pedestal Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Bath Chair": {
+      "slug": "drains-accessories",
+      "confidence": "medium",
+      "note": "Bathroom accessory; grouped with Drains & Accessories until reviewed."
+    },
+    "Bathtub Long Standing Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Bathtub Standing Faucet with Telephone Shower": {
+      "slug": "faucets",
+      "confidence": "medium",
+      "note": "Bathtub faucet that includes a telephone shower; default is Faucets."
+    },
+    "Black Glossy Art Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Black Glossy Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Bottle Trap": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Button Spout": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Ceiling Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Ceiling-Mounted Diamond Design Shower (S.S. 304)": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Ceiling-Mounted Shower (S.S. 304)": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Cement Designer Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Ceramic Pedestal Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Ceramic Pedestal Marble Color Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Color Design Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Concrete Pedestal Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Corner Tile Insert": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Crystal Glass Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Designer Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Digital Faucet with Kitchen Sink (S.S 304)": {
+      "slug": "kitchen",
+      "confidence": "medium",
+      "note": "Kitchen sink with digital faucet; grouped under Kitchen."
+    },
+    "Drinking Water ARO Tap": {
+      "slug": "kitchen",
+      "confidence": "medium",
+      "note": "Drinking-water tap; default is Kitchen until reviewed."
+    },
+    "Floor Drainer": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Gold / RoseGold / Silver Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Gold / RoseGold / Silver Basin Line Series": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Hand Dryer": {
+      "slug": "drains-accessories",
+      "confidence": "medium",
+      "note": "Bathroom accessory; grouped with Drains & Accessories until reviewed."
+    },
+    "High Neck Pillar Cock": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "High Neck Pillar Cock With Waterfall": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Invisible Drainer": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Jet Spray": {
+      "slug": "drains-accessories",
+      "confidence": "medium",
+      "note": "Toilet health-faucet spray; grouped with Drains & Accessories as a bathroom fitting accessory."
+    },
+    "Kitchen Sink (S.S. 304)": {
+      "slug": "kitchen",
+      "confidence": "high",
+      "note": ""
+    },
+    "Long Standing Floor Mounted Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Marble Insert(20mm Deep)": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Matt Color Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Matt Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Melamine Basin (Unbreakable)": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Metallic (S.S. 304) Pedestal Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Metallic (S.S.304) Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Metallic Blue Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Moroccon Design Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "On/Off Ceiling-Mounted Cold Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "On/Off Table-Mounted Cold Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "On/Off Wall-Mounted Cold Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Pastel Color Design Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Piano Button Shower Panel": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Pillar Cock": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Plain Spout": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Pop Up Floor Drainer/Tile Insert": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Pop-Up Waste Coupling": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Pull-Out Faucet": {
+      "slug": "faucets",
+      "confidence": "medium",
+      "note": "Could be a kitchen sink mixer; default is Faucets until reviewed."
+    },
+    "Pull-Out Mixer With ARO Connection": {
+      "slug": "faucets",
+      "confidence": "medium",
+      "note": "Basin mixer with drinking-water ARO connection; default is Faucets."
+    },
+    "Resin Transparent Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Resin Transparent Pedestal Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Shower Channel Drainer": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Shower Panel": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Single Function Body Jet": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Single Lever Basin Mixer": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Small Basin Mixer": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Table Mounted Swan Neck": {
+      "slug": "faucets",
+      "confidence": "medium",
+      "note": "Swan-neck tap could be a kitchen sink tap; default is Faucets until reviewed."
+    },
+    "Telephone Shower Set": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Terrazzo Design Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Thin Border Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Tile Insert": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Timeless Aesthetics Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Timeless Aesthetics Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Tissue Paper Holder / Soap Dispenser": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Tornado Matt Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Tornado One Hole Flushing Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Two Function Bathroom Diverter Concept": {
+      "slug": "showers",
+      "confidence": "medium",
+      "note": "Shower diverter; default is Showers."
+    },
+    "Two Function Body Jet": {
+      "slug": "showers",
+      "confidence": "high",
+      "note": ""
+    },
+    "Two in One Bib Cock": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Under Counter Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "WUDU Basin": {
+      "slug": "basins",
+      "confidence": "medium",
+      "note": "Wudu wash basin; default is Basins."
+    },
+    "Wall Mounted Bib Cock": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wall Mounted Tall Ceramic Washbasin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wall Mounted Wooden with Ceramic Washbasin (Half Pedestal)": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wall-Mounted Concealed Mixer Faucet": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wall-Mounted Hook": {
+      "slug": "drains-accessories",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wall-Mounted Movable Sink Cock": {
+      "slug": "faucets",
+      "confidence": "medium",
+      "note": "Sink cock could be a kitchen tap; default is Faucets until reviewed."
+    },
+    "Wall-Mounted On/Off Waterfall Spout/(Bib Cock)": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wallhung Toilet with Inbuilt Jet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Waterfall Spout": {
+      "slug": "faucets",
+      "confidence": "high",
+      "note": ""
+    },
+    "White Wallhung Toilet": {
+      "slug": "toilets",
+      "confidence": "high",
+      "note": ""
+    },
+    "Wooden Pedestal with Ceramic Basin": {
+      "slug": "basins",
+      "confidence": "high",
+      "note": ""
+    }
+  }
+}

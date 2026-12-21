@@ -1,0 +1,2223 @@
+{
+  "generated_at": "2026-12-21T06:45:12.926671+00:00",
+  "pdf": "data\\source\\SCUBA 2.pdf",
+  "pages_scanned": 284,
+  "toc_entries": 94,
+  "source_categories_used": 90,
+  "counts": {
+    "rows": 1280,
+    "unique_codes": 1280,
+    "with_price": 1180,
+    "blank_price": 100,
+    "with_photo": 1268,
+    "missing_photo": 12,
+    "clean_no_flags": 224,
+    "low_res_only": 695,
+    "publishable": 919,
+    "unpublished": 361,
+    "image_widths": {
+      "lt_400": 1025,
+      "400_to_799": 24,
+      "gte_800": 219,
+      "gte_400": 243,
+      "min": 24,
+      "median": 157.0,
+      "max": 3168
+    },
+    "flags": {
+      "low-res photo": 1025,
+      "check price": 215,
+      "several prices on page: enter by hand": 85,
+      "code appears N times": 36,
+      "no price matched": 15,
+      "check photo": 14,
+      "no photo": 12
+    }
+  },
+  "image_kinds": {
+    "cutout": 1026,
+    "hero": 242,
+    "missing": 12
+  },
+  "baseline": {
+    "rows": 1280,
+    "unique_codes": 1280,
+    "with_price": 1180,
+    "blank_price": 100,
+    "with_photo": 1241,
+    "missing_photo": 39,
+    "clean_no_flags": 226,
+    "low_res_only": 677,
+    "publishable": 903,
+    "unpublished": 377,
+    "image_widths": {
+      "lt_400": 998,
+      "400_to_799": 24,
+      "gte_800": 219,
+      "gte_400": 243,
+      "min": 51,
+      "median": 157,
+      "max": 2752
+    },
+    "flags": {
+      "low-res photo": 998,
+      "check price": 215,
+      "several prices on page: enter by hand": 85,
+      "no photo": 39,
+      "code appears N times": 36,
+      "check photo": 20,
+      "no price matched": 15
+    }
+  },
+  "delta": {
+    "publishable": 16,
+    "unpublished": -16,
+    "rows_added": [],
+    "rows_removed": [],
+    "image_width_changes": [
+      {
+        "code": "SC-1001-G/BG",
+        "old_width": 0,
+        "new_width": 1018,
+        "kind": "hero",
+        "old_page": "266",
+        "new_page": 266
+      },
+      {
+        "code": "SC-1001-SATIN",
+        "old_width": 0,
+        "new_width": 99,
+        "kind": "cutout",
+        "old_page": "266",
+        "new_page": 266
+      },
+      {
+        "code": "SC-1002-BLM",
+        "old_width": 1018,
+        "new_width": 98,
+        "kind": "cutout",
+        "old_page": "266",
+        "new_page": 266
+      },
+      {
+        "code": "SC-1002-SATIN",
+        "old_width": 0,
+        "new_width": 96,
+        "kind": "cutout",
+        "old_page": "266",
+        "new_page": 266
+      },
+      {
+        "code": "SC-1003-BLM",
+        "old_width": 0,
+        "new_width": 97,
+        "kind": "cutout",
+        "old_page": "267",
+        "new_page": 267
+      },
+      {
+        "code": "SC-1007-BLM",
+        "old_width": 99,
+        "new_width": 96,
+        "kind": "cutout",
+        "old_page": "267",
+        "new_page": 267
+      },
+      {
+        "code": "SC-1007-G/BG",
+        "old_width": 103,
+        "new_width": 97,
+        "kind": "cutout",
+        "old_page": "267",
+        "new_page": 267
+      },
+      {
+        "code": "SC-1007-RG/BRG",
+        "old_width": 0,
+        "new_width": 99,
+        "kind": "cutout",
+        "old_page": "267",
+        "new_page": 267
+      },
+      {
+        "code": "SC-1011-BLM",
+        "old_width": 110,
+        "new_width": 105,
+        "kind": "cutout",
+        "old_page": "267",
+        "new_page": 267
+      },
+      {
+        "code": "SC-1011-G/BG",
+        "old_width": 105,
+        "new_width": 103,
+        "kind": "cutout",
+        "old_page": "267",
+        "new_page": 267
+      },
+      {
+        "code": "SC-1185-BG",
+        "old_width": 0,
+        "new_width": 29,
+        "kind": "cutout",
+        "old_page": "247",
+        "new_page": 247
+      },
+      {
+        "code": "SC-1185-BLM",
+        "old_width": 1789,
+        "new_width": 29,
+        "kind": "cutout",
+        "old_page": "246",
+        "new_page": 246
+      },
+      {
+        "code": "SC-1185-BRG",
+        "old_width": 0,
+        "new_width": 28,
+        "kind": "cutout",
+        "old_page": "247",
+        "new_page": 247
+      },
+      {
+        "code": "SC-1185-GM",
+        "old_width": 1066,
+        "new_width": 29,
+        "kind": "cutout",
+        "old_page": "247",
+        "new_page": 247
+      },
+      {
+        "code": "SC-1185-RG",
+        "old_width": 0,
+        "new_width": 28,
+        "kind": "cutout",
+        "old_page": "247",
+        "new_page": 247
+      },
+      {
+        "code": "SC-1201-BLM",
+        "old_width": 1496,
+        "new_width": 1102,
+        "kind": "hero",
+        "old_page": "210",
+        "new_page": 210
+      },
+      {
+        "code": "SC-1213-BLM",
+        "old_width": 1496,
+        "new_width": 112,
+        "kind": "cutout",
+        "old_page": "208",
+        "new_page": 208
+      },
+      {
+        "code": "SC-3102-BCP",
+        "old_width": 0,
+        "new_width": 45,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-BG",
+        "old_width": 0,
+        "new_width": 46,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-BLM",
+        "old_width": 0,
+        "new_width": 46,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-BRG",
+        "old_width": 0,
+        "new_width": 44,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-CP",
+        "old_width": 1066,
+        "new_width": 46,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-DB",
+        "old_width": 0,
+        "new_width": 47,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-G",
+        "old_width": 0,
+        "new_width": 1066,
+        "kind": "hero",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-GM",
+        "old_width": 0,
+        "new_width": 46,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3102-RG",
+        "old_width": 0,
+        "new_width": 46,
+        "kind": "cutout",
+        "old_page": "192",
+        "new_page": 192
+      },
+      {
+        "code": "SC-3360-BG",
+        "old_width": 0,
+        "new_width": 27,
+        "kind": "cutout",
+        "old_page": "185",
+        "new_page": 185
+      },
+      {
+        "code": "SC-3360-BLM",
+        "old_width": 0,
+        "new_width": 28,
+        "kind": "cutout",
+        "old_page": "185",
+        "new_page": 185
+      },
+      {
+        "code": "SC-3360-CP",
+        "old_width": 0,
+        "new_width": 24,
+        "kind": "cutout",
+        "old_page": "185",
+        "new_page": 185
+      },
+      {
+        "code": "SC-3360-GM",
+        "old_width": 0,
+        "new_width": 30,
+        "kind": "cutout",
+        "old_page": "185",
+        "new_page": 185
+      },
+      {
+        "code": "SC-3380-BG",
+        "old_width": 99,
+        "new_width": 158,
+        "kind": "cutout",
+        "old_page": "226",
+        "new_page": 226
+      },
+      {
+        "code": "SC-3380-RG",
+        "old_width": 96,
+        "new_width": 152,
+        "kind": "cutout",
+        "old_page": "226",
+        "new_page": 226
+      },
+      {
+        "code": "SC-4007-BLM",
+        "old_width": 0,
+        "new_width": 1078,
+        "kind": "hero",
+        "old_page": "179",
+        "new_page": 179
+      },
+      {
+        "code": "SC-4009-BG",
+        "old_width": 0,
+        "new_width": 1205,
+        "kind": "hero",
+        "old_page": "180",
+        "new_page": 180
+      },
+      {
+        "code": "SC-4011-BG",
+        "old_width": 165,
+        "new_width": 207,
+        "kind": "cutout",
+        "old_page": "181",
+        "new_page": 181
+      },
+      {
+        "code": "SC-4011-BLM",
+        "old_width": 167,
+        "new_width": 213,
+        "kind": "cutout",
+        "old_page": "181",
+        "new_page": 181
+      },
+      {
+        "code": "SC-4011-CP",
+        "old_width": 0,
+        "new_width": 1052,
+        "kind": "hero",
+        "old_page": "181",
+        "new_page": 181
+      },
+      {
+        "code": "SC-4012-CP",
+        "old_width": 207,
+        "new_width": 1052,
+        "kind": "hero",
+        "old_page": "181",
+        "new_page": 181
+      },
+      {
+        "code": "SC-4012-RG",
+        "old_width": 1052,
+        "new_width": 0,
+        "kind": "",
+        "old_page": "181",
+        "new_page": 181
+      },
+      {
+        "code": "SC-6202-BLM",
+        "old_width": 0,
+        "new_width": 43,
+        "kind": "cutout",
+        "old_page": "231",
+        "new_page": 231
+      },
+      {
+        "code": "SC-950-S",
+        "old_width": 1000,
+        "new_width": 1057,
+        "kind": "hero",
+        "old_page": "255",
+        "new_page": 255
+      },
+      {
+        "code": "SC-961-BG",
+        "old_width": 0,
+        "new_width": 39,
+        "kind": "cutout",
+        "old_page": "233",
+        "new_page": 233
+      },
+      {
+        "code": "SC-961-BLM",
+        "old_width": 908,
+        "new_width": 37,
+        "kind": "cutout",
+        "old_page": "233",
+        "new_page": 233
+      },
+      {
+        "code": "SC-961-BRG",
+        "old_width": 0,
+        "new_width": 39,
+        "kind": "cutout",
+        "old_page": "233",
+        "new_page": 233
+      },
+      {
+        "code": "SC-961-G",
+        "old_width": 0,
+        "new_width": 39,
+        "kind": "cutout",
+        "old_page": "233",
+        "new_page": 233
+      },
+      {
+        "code": "SC-961-GM",
+        "old_width": 0,
+        "new_width": 39,
+        "kind": "cutout",
+        "old_page": "233",
+        "new_page": 233
+      },
+      {
+        "code": "SC-961-RG",
+        "old_width": 0,
+        "new_width": 908,
+        "kind": "hero",
+        "old_page": "233",
+        "new_page": 233
+      },
+      {
+        "code": "SC-9625",
+        "old_width": 145,
+        "new_width": 163,
+        "kind": "cutout",
+        "old_page": "155",
+        "new_page": 155
+      },
+      {
+        "code": "SC-9629-BLM",
+        "old_width": 134,
+        "new_width": 155,
+        "kind": "cutout",
+        "old_page": "166",
+        "new_page": 169
+      },
+      {
+        "code": "SC-9629-BRM",
+        "old_width": 135,
+        "new_width": 156,
+        "kind": "cutout",
+        "old_page": "166",
+        "new_page": 169
+      },
+      {
+        "code": "SC-9629-GM",
+        "old_width": 137,
+        "new_width": 1926,
+        "kind": "hero",
+        "old_page": "166",
+        "new_page": 169
+      },
+      {
+        "code": "SC-9629-JET",
+        "old_width": 146,
+        "new_width": 150,
+        "kind": "cutout",
+        "old_page": "159",
+        "new_page": 159
+      },
+      {
+        "code": "SC-9644-BRM",
+        "old_width": 140,
+        "new_width": 162,
+        "kind": "cutout",
+        "old_page": "165",
+        "new_page": 168
+      },
+      {
+        "code": "SC-9644-CRM",
+        "old_width": 137,
+        "new_width": 164,
+        "kind": "cutout",
+        "old_page": "165",
+        "new_page": 168
+      },
+      {
+        "code": "SC-9644-GM",
+        "old_width": 145,
+        "new_width": 166,
+        "kind": "cutout",
+        "old_page": "165",
+        "new_page": 168
+      },
+      {
+        "code": "SC-9670",
+        "old_width": 887,
+        "new_width": 147,
+        "kind": "cutout",
+        "old_page": "156",
+        "new_page": 156
+      },
+      {
+        "code": "SC-9715",
+        "old_width": 215,
+        "new_width": 0,
+        "kind": "",
+        "old_page": "261",
+        "new_page": 261
+      },
+      {
+        "code": "SC-9722-BLM",
+        "old_width": 168,
+        "new_width": 234,
+        "kind": "cutout",
+        "old_page": "62",
+        "new_page": 62
+      },
+      {
+        "code": "SC-9722-C",
+        "old_width": 167,
+        "new_width": 234,
+        "kind": "cutout",
+        "old_page": "62",
+        "new_page": 62
+      },
+      {
+        "code": "SC-9722-G",
+        "old_width": 164,
+        "new_width": 234,
+        "kind": "cutout",
+        "old_page": "62",
+        "new_page": 62
+      },
+      {
+        "code": "SC-9722-RG",
+        "old_width": 165,
+        "new_width": 234,
+        "kind": "cutout",
+        "old_page": "62",
+        "new_page": 62
+      },
+      {
+        "code": "SC-9731-BLM",
+        "old_width": 1106,
+        "new_width": 3168,
+        "kind": "hero",
+        "old_page": "66",
+        "new_page": 66
+      },
+      {
+        "code": "SC-9732-RG",
+        "old_width": 1106,
+        "new_width": 156,
+        "kind": "cutout",
+        "old_page": "65",
+        "new_page": 65
+      },
+      {
+        "code": "SC-9733",
+        "old_width": 138,
+        "new_width": 822,
+        "kind": "hero",
+        "old_page": "260",
+        "new_page": 260
+      },
+      {
+        "code": "SC-9815-BLM",
+        "old_width": 1522,
+        "new_width": 182,
+        "kind": "cutout",
+        "old_page": "85",
+        "new_page": 85
+      },
+      {
+        "code": "SC-9840-G",
+        "old_width": 128,
+        "new_width": 186,
+        "kind": "cutout",
+        "old_page": "143",
+        "new_page": 143
+      },
+      {
+        "code": "SC-9840-RG",
+        "old_width": 127,
+        "new_width": 187,
+        "kind": "cutout",
+        "old_page": "143",
+        "new_page": 143
+      },
+      {
+        "code": "SC-9840-WG",
+        "old_width": 120,
+        "new_width": 186,
+        "kind": "cutout",
+        "old_page": "143",
+        "new_page": 143
+      },
+      {
+        "code": "SC-9840-WGT",
+        "old_width": 123,
+        "new_width": 184,
+        "kind": "cutout",
+        "old_page": "143",
+        "new_page": 143
+      },
+      {
+        "code": "SC-9840-WRG",
+        "old_width": 130,
+        "new_width": 190,
+        "kind": "cutout",
+        "old_page": "143",
+        "new_page": 143
+      },
+      {
+        "code": "SC-9956",
+        "old_width": 111,
+        "new_width": 1017,
+        "kind": "hero",
+        "old_page": "46",
+        "new_page": 46
+      }
+    ],
+    "flag_changes": [
+      {
+        "code": "SC-1001-G/BG",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand"
+      },
+      {
+        "code": "SC-1001-SATIN",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1002-BLM",
+        "old_flags": "several prices on page: enter by hand",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1002-SATIN",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1003-BLM",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1007-BLM",
+        "old_flags": "several prices on page: enter by hand; check photo; low-res photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1007-G/BG",
+        "old_flags": "several prices on page: enter by hand; check photo; low-res photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1007-RG/BRG",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1011-BLM",
+        "old_flags": "several prices on page: enter by hand; check photo; low-res photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1011-G/BG",
+        "old_flags": "several prices on page: enter by hand; check photo; low-res photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-1185-BG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-1185-BLM",
+        "old_flags": "check photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-1185-BRG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-1185-GM",
+        "old_flags": "",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-1185-RG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-1213-BLM",
+        "old_flags": "",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-BCP",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-BG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-BLM",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-BRG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-CP",
+        "old_flags": "",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-DB",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3102-G",
+        "old_flags": "no photo",
+        "new_flags": ""
+      },
+      {
+        "code": "SC-3102-GM",
+        "old_flags": "check price; no photo",
+        "new_flags": "check price; low-res photo"
+      },
+      {
+        "code": "SC-3102-RG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3360-BG",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-3360-BLM",
+        "old_flags": "check price; no photo",
+        "new_flags": "check price; low-res photo"
+      },
+      {
+        "code": "SC-3360-CP",
+        "old_flags": "no price matched; no photo",
+        "new_flags": "no price matched; low-res photo"
+      },
+      {
+        "code": "SC-3360-GM",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-4007-BLM",
+        "old_flags": "no photo",
+        "new_flags": ""
+      },
+      {
+        "code": "SC-4009-BG",
+        "old_flags": "no photo",
+        "new_flags": ""
+      },
+      {
+        "code": "SC-4011-CP",
+        "old_flags": "no photo",
+        "new_flags": ""
+      },
+      {
+        "code": "SC-4012-CP",
+        "old_flags": "check photo; low-res photo",
+        "new_flags": ""
+      },
+      {
+        "code": "SC-4012-RG",
+        "old_flags": "",
+        "new_flags": "no photo"
+      },
+      {
+        "code": "SC-6202-BLM",
+        "old_flags": "no photo",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-9203",
+        "old_flags": "code appears 7 times; low-res photo",
+        "new_flags": "code appears 4 times; low-res photo"
+      },
+      {
+        "code": "SC-9530",
+        "old_flags": "code appears 5 times; low-res photo",
+        "new_flags": "code appears 3 times; low-res photo"
+      },
+      {
+        "code": "SC-961-BG",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-961-BLM",
+        "old_flags": "several prices on page: enter by hand",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-961-BRG",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-961-G",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-961-GM",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand; low-res photo"
+      },
+      {
+        "code": "SC-961-RG",
+        "old_flags": "several prices on page: enter by hand; no photo",
+        "new_flags": "several prices on page: enter by hand"
+      },
+      {
+        "code": "SC-9629-GM",
+        "old_flags": "code appears 2 times; low-res photo",
+        "new_flags": "code appears 2 times"
+      },
+      {
+        "code": "SC-9670",
+        "old_flags": "",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-9715",
+        "old_flags": "low-res photo",
+        "new_flags": "no photo"
+      },
+      {
+        "code": "SC-9732-RG",
+        "old_flags": "",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-9733",
+        "old_flags": "code appears 3 times; low-res photo",
+        "new_flags": "code appears 3 times"
+      },
+      {
+        "code": "SC-9815-BLM",
+        "old_flags": "",
+        "new_flags": "low-res photo"
+      },
+      {
+        "code": "SC-9816",
+        "old_flags": "check price; code appears 4 times; low-res photo",
+        "new_flags": "check price; code appears 2 times; low-res photo"
+      },
+      {
+        "code": "SC-9956",
+        "old_flags": "code appears 2 times; low-res photo",
+        "new_flags": "code appears 2 times"
+      }
+    ],
+    "field_changes": [
+      {
+        "code": "SC-9629-BLM",
+        "field": "mrp",
+        "old": "26990",
+        "new": "25990"
+      },
+      {
+        "code": "SC-9629-BLM",
+        "field": "finish",
+        "old": "BLACK",
+        "new": "BLACK MATT"
+      },
+      {
+        "code": "SC-9629-BLM",
+        "field": "category",
+        "old": "Tornado Matt Wallhung Toilet",
+        "new": "Matt Wallhung Toilet"
+      },
+      {
+        "code": "SC-9629-BLM",
+        "field": "source_page",
+        "old": "166",
+        "new": "169"
+      },
+      {
+        "code": "SC-9629-BRM",
+        "field": "mrp",
+        "old": "26990",
+        "new": "25990"
+      },
+      {
+        "code": "SC-9629-BRM",
+        "field": "category",
+        "old": "Tornado Matt Wallhung Toilet",
+        "new": "Matt Wallhung Toilet"
+      },
+      {
+        "code": "SC-9629-BRM",
+        "field": "source_page",
+        "old": "166",
+        "new": "169"
+      },
+      {
+        "code": "SC-9629-GM",
+        "field": "mrp",
+        "old": "26990",
+        "new": "25990"
+      },
+      {
+        "code": "SC-9629-GM",
+        "field": "finish",
+        "old": "",
+        "new": "GREY MATT"
+      },
+      {
+        "code": "SC-9629-GM",
+        "field": "category",
+        "old": "Tornado Matt Wallhung Toilet",
+        "new": "Matt Wallhung Toilet"
+      },
+      {
+        "code": "SC-9629-GM",
+        "field": "source_page",
+        "old": "166",
+        "new": "169"
+      },
+      {
+        "code": "SC-9644-BRM",
+        "field": "mrp",
+        "old": "26990",
+        "new": "25990"
+      },
+      {
+        "code": "SC-9644-BRM",
+        "field": "finish",
+        "old": "BROWN",
+        "new": "BROWN MATT"
+      },
+      {
+        "code": "SC-9644-BRM",
+        "field": "category",
+        "old": "Tornado Matt Wallhung Toilet",
+        "new": "Matt Wallhung Toilet"
+      },
+      {
+        "code": "SC-9644-BRM",
+        "field": "source_page",
+        "old": "165",
+        "new": "168"
+      },
+      {
+        "code": "SC-9644-CRM",
+        "field": "mrp",
+        "old": "26990",
+        "new": "25990"
+      },
+      {
+        "code": "SC-9644-CRM",
+        "field": "category",
+        "old": "Tornado Matt Wallhung Toilet",
+        "new": "Matt Wallhung Toilet"
+      },
+      {
+        "code": "SC-9644-CRM",
+        "field": "source_page",
+        "old": "165",
+        "new": "168"
+      },
+      {
+        "code": "SC-9644-GM",
+        "field": "mrp",
+        "old": "26990",
+        "new": "25990"
+      },
+      {
+        "code": "SC-9644-GM",
+        "field": "category",
+        "old": "Tornado Matt Wallhung Toilet",
+        "new": "Matt Wallhung Toilet"
+      },
+      {
+        "code": "SC-9644-GM",
+        "field": "source_page",
+        "old": "165",
+        "new": "168"
+      },
+      {
+        "code": "SC-9733",
+        "field": "finish",
+        "old": "",
+        "new": "GOLD"
+      },
+      {
+        "code": "SC-9956",
+        "field": "finish",
+        "old": "",
+        "new": "GOLD"
+      }
+    ],
+    "newly_publishable": [
+      "SC-1185-BG",
+      "SC-1185-BLM",
+      "SC-1185-BRG",
+      "SC-1185-RG",
+      "SC-3102-BCP",
+      "SC-3102-BG",
+      "SC-3102-BLM",
+      "SC-3102-BRG",
+      "SC-3102-DB",
+      "SC-3102-G",
+      "SC-3102-RG",
+      "SC-3360-BG",
+      "SC-3360-GM",
+      "SC-4007-BLM",
+      "SC-4009-BG",
+      "SC-4011-CP",
+      "SC-4012-CP",
+      "SC-6202-BLM"
+    ],
+    "newly_unpublished": [
+      "SC-4012-RG",
+      "SC-9715"
+    ]
+  },
+  "hero_audit": {
+    "hero_clips": 249,
+    "hero_codes": 246,
+    "hero_pages": 242,
+    "multi_label_hero_clips": 0,
+    "recovered_heroes": [
+      {
+        "code": "SC-1001-G/BG",
+        "old_width": 0,
+        "new_width": 1018,
+        "page": 266
+      },
+      {
+        "code": "SC-3102-G",
+        "old_width": 0,
+        "new_width": 1066,
+        "page": 192
+      },
+      {
+        "code": "SC-4007-BLM",
+        "old_width": 0,
+        "new_width": 1078,
+        "page": 179
+      },
+      {
+        "code": "SC-4009-BG",
+        "old_width": 0,
+        "new_width": 1205,
+        "page": 180
+      },
+      {
+        "code": "SC-4011-CP",
+        "old_width": 0,
+        "new_width": 1052,
+        "page": 181
+      },
+      {
+        "code": "SC-4012-CP",
+        "old_width": 207,
+        "new_width": 1052,
+        "page": 181
+      },
+      {
+        "code": "SC-961-RG",
+        "old_width": 0,
+        "new_width": 908,
+        "page": 233
+      },
+      {
+        "code": "SC-9629-GM",
+        "old_width": 137,
+        "new_width": 1926,
+        "page": 169
+      },
+      {
+        "code": "SC-9733",
+        "old_width": 138,
+        "new_width": 822,
+        "page": 260
+      },
+      {
+        "code": "SC-9956",
+        "old_width": 111,
+        "new_width": 1017,
+        "page": 46
+      }
+    ],
+    "hero_to_cutout": [
+      {
+        "code": "SC-9732-RG",
+        "old_width": 1106,
+        "new_width": 156,
+        "page": 65
+      },
+      {
+        "code": "SC-9815-BLM",
+        "old_width": 1522,
+        "new_width": 182,
+        "page": 85
+      },
+      {
+        "code": "SC-9670",
+        "old_width": 887,
+        "new_width": 147,
+        "page": 156
+      },
+      {
+        "code": "SC-4012-RG",
+        "old_width": 1052,
+        "new_width": 0,
+        "page": 181
+      },
+      {
+        "code": "SC-3102-CP",
+        "old_width": 1066,
+        "new_width": 46,
+        "page": 192
+      },
+      {
+        "code": "SC-1213-BLM",
+        "old_width": 1496,
+        "new_width": 112,
+        "page": 208
+      },
+      {
+        "code": "SC-961-BLM",
+        "old_width": 908,
+        "new_width": 37,
+        "page": 233
+      },
+      {
+        "code": "SC-1185-BLM",
+        "old_width": 1789,
+        "new_width": 29,
+        "page": 246
+      },
+      {
+        "code": "SC-1185-GM",
+        "old_width": 1066,
+        "new_width": 29,
+        "page": 247
+      },
+      {
+        "code": "SC-1002-BLM",
+        "old_width": 1018,
+        "new_width": 98,
+        "page": 266
+      }
+    ]
+  },
+  "duplicate_conflicts": [
+    {
+      "code": "SC-1004-BLM",
+      "chosen_page": 275,
+      "chosen": [
+        "",
+        "",
+        "BLM",
+        "150 x 150mm",
+        "Tile Insert"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "BLM",
+          "size": "150 x 150mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "BLM",
+          "size": "150 x 150mm",
+          "category": "Tile Insert"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-1004-G/BG",
+      "chosen_page": 275,
+      "chosen": [
+        "",
+        "",
+        "G/BG",
+        "150 x 150mm",
+        "Tile Insert"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "G/BG",
+          "size": "150 x 150mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "G/BG",
+          "size": "150 x 150mm",
+          "category": "Tile Insert"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-1004-RG/BRG",
+      "chosen_page": 275,
+      "chosen": [
+        "",
+        "",
+        "RG/BRG",
+        "150 x 150mm",
+        "Tile Insert"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "RG/BRG",
+          "size": "150 x 150mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "RG/BRG",
+          "size": "150 x 150mm",
+          "category": "Tile Insert"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-1004-SATIN",
+      "chosen_page": 275,
+      "chosen": [
+        "",
+        "SATIN",
+        "SATIN",
+        "150 x 150mm",
+        "Tile Insert"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "SATIN",
+          "finish_code": "SATIN",
+          "size": "150 x 150mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "SATIN",
+          "finish_code": "SATIN",
+          "size": "150 x 150mm",
+          "category": "Tile Insert"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-1005-CP",
+      "chosen_page": 269,
+      "chosen": [
+        "",
+        "",
+        "CP",
+        "150 x 150mm",
+        "Floor Drainer"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "CP",
+          "size": "150 x 150mm",
+          "category": "30mm Slim Shower Channel Drainer"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "CP",
+          "size": "150 x 150mm",
+          "category": "Floor Drainer"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-101-R",
+      "chosen_page": 274,
+      "chosen": [
+        "1590",
+        "",
+        "R",
+        "127 x 127mm",
+        "Pop Up Floor Drainer/Tile Insert"
+      ],
+      "instances": [
+        {
+          "mrp": "1150",
+          "finish": "",
+          "finish_code": "R",
+          "size": "127 x 127mm",
+          "category": "Pop Up Floor Drainer/Tile Insert"
+        },
+        {
+          "mrp": "1590",
+          "finish": "",
+          "finish_code": "R",
+          "size": "127 x 127mm",
+          "category": "Pop Up Floor Drainer/Tile Insert"
+        },
+        {
+          "mrp": "2850",
+          "finish": "",
+          "finish_code": "R",
+          "size": "127 x 127mm",
+          "category": "Pop Up Floor Drainer/Tile Insert"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-5208",
+      "chosen_page": 117,
+      "chosen": [
+        "8590",
+        "BLACK MATT",
+        "",
+        "16”x12”",
+        "Matt Color Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "8590",
+          "finish": "",
+          "finish_code": "",
+          "size": "16”x12”",
+          "category": "Matt Color Basin"
+        },
+        {
+          "mrp": "8590",
+          "finish": "BLACK MATT",
+          "finish_code": "",
+          "size": "16”x12”",
+          "category": "Matt Color Basin"
+        },
+        {
+          "mrp": "8590",
+          "finish": "BROWN MATT",
+          "finish_code": "",
+          "size": "16”x12”",
+          "category": "Matt Color Basin"
+        },
+        {
+          "mrp": "8590",
+          "finish": "CREAM MATT",
+          "finish_code": "",
+          "size": "16”x12”",
+          "category": "Matt Color Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-90004-BLM",
+      "chosen_page": 277,
+      "chosen": [
+        "",
+        "",
+        "BLM",
+        "85 x 280mm",
+        "Marble Insert(20mm Deep)"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "BLM",
+          "size": "85 x 280mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "BLM",
+          "size": "85 x 280mm",
+          "category": "Shower Channel Drainer"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-90004-G/BG",
+      "chosen_page": 277,
+      "chosen": [
+        "",
+        "",
+        "G/BG",
+        "85 x 280mm",
+        "Marble Insert(20mm Deep)"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "G/BG",
+          "size": "85 x 280mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "G/BG",
+          "size": "85 x 280mm",
+          "category": "Shower Channel Drainer"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-90004-RG/BRG",
+      "chosen_page": 277,
+      "chosen": [
+        "",
+        "",
+        "RG/BRG",
+        "85 x 280mm",
+        "Marble Insert(20mm Deep)"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "RG/BRG",
+          "size": "85 x 280mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "RG/BRG",
+          "size": "85 x 280mm",
+          "category": "Shower Channel Drainer"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-90004-SATIN",
+      "chosen_page": 277,
+      "chosen": [
+        "",
+        "SATIN",
+        "SATIN",
+        "85 x 280mm",
+        "Marble Insert(20mm Deep)"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "SATIN",
+          "finish_code": "SATIN",
+          "size": "85 x 280mm",
+          "category": "Marble Insert(20mm Deep)"
+        },
+        {
+          "mrp": "",
+          "finish": "SATIN",
+          "finish_code": "SATIN",
+          "size": "85 x 280mm",
+          "category": "Shower Channel Drainer"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9203",
+      "chosen_page": 86,
+      "chosen": [
+        "6590",
+        "",
+        "",
+        "14”x14”",
+        "Art White Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "6590",
+          "finish": "",
+          "finish_code": "",
+          "size": "14”x14”",
+          "category": "Art White Basin"
+        },
+        {
+          "mrp": "9990",
+          "finish": "CREAM MATT",
+          "finish_code": "",
+          "size": "14”x14”",
+          "category": "Pastel Color Design Basin"
+        },
+        {
+          "mrp": "9990",
+          "finish": "GREEN MATT",
+          "finish_code": "",
+          "size": "14”x14”",
+          "category": "Pastel Color Design Basin"
+        },
+        {
+          "mrp": "9990",
+          "finish": "PINK MATT",
+          "finish_code": "",
+          "size": "14”x14”",
+          "category": "Pastel Color Design Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9203-G",
+      "chosen_page": 111,
+      "chosen": [
+        "10590",
+        "",
+        "G",
+        "15”x15”",
+        "Moroccon Design Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "10590",
+          "finish": "",
+          "finish_code": "G",
+          "size": "15”x15”",
+          "category": "Moroccon Design Basin"
+        },
+        {
+          "mrp": "10990",
+          "finish": "",
+          "finish_code": "G",
+          "size": "15”x15”",
+          "category": "Gold / RoseGold / Silver Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9203-WH",
+      "chosen_page": 86,
+      "chosen": [
+        "6590",
+        "",
+        "WH",
+        "14”x14”",
+        "Art White Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "",
+          "finish": "",
+          "finish_code": "WH",
+          "size": "",
+          "category": "Moroccon Design Basin"
+        },
+        {
+          "mrp": "6590",
+          "finish": "",
+          "finish_code": "WH",
+          "size": "14”x14”",
+          "category": "Art White Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9309",
+      "chosen_page": 76,
+      "chosen": [
+        "39990",
+        "BLUE",
+        "",
+        "22”x15”",
+        "Resin Transparent Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "39990",
+          "finish": "",
+          "finish_code": "",
+          "size": "22”x15”",
+          "category": "Resin Transparent Basin"
+        },
+        {
+          "mrp": "39990",
+          "finish": "BLUE",
+          "finish_code": "",
+          "size": "22”x15”",
+          "category": "Resin Transparent Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9530",
+      "chosen_page": 88,
+      "chosen": [
+        "4990",
+        "",
+        "",
+        "17”x13”",
+        "Art White Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "10590",
+          "finish": "GREEN MATT",
+          "finish_code": "",
+          "size": "19”x14”",
+          "category": "Pastel Color Design Basin"
+        },
+        {
+          "mrp": "10590",
+          "finish": "PINK MATT",
+          "finish_code": "",
+          "size": "19”x14”",
+          "category": "Pastel Color Design Basin"
+        },
+        {
+          "mrp": "4990",
+          "finish": "",
+          "finish_code": "",
+          "size": "17”x13”",
+          "category": "Art White Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9586-CRM",
+      "chosen_page": 110,
+      "chosen": [
+        "11590",
+        "",
+        "CRM",
+        "18”x13”",
+        "Moroccon Design Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "11590",
+          "finish": "",
+          "finish_code": "CRM",
+          "size": "18”x13”",
+          "category": "Moroccon Design Basin"
+        },
+        {
+          "mrp": "8990",
+          "finish": "CREAM MATT",
+          "finish_code": "CRM",
+          "size": "18”x13”",
+          "category": "Matt Color Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9586-WG",
+      "chosen_page": 136,
+      "chosen": [
+        "10990",
+        "",
+        "WG",
+        "18”x13”",
+        "Gold / RoseGold / Silver Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "10990",
+          "finish": "",
+          "finish_code": "WG",
+          "size": "18”x13”",
+          "category": "Gold / RoseGold / Silver Basin"
+        },
+        {
+          "mrp": "8990",
+          "finish": "GOLD",
+          "finish_code": "WG",
+          "size": "18”x13”",
+          "category": "Gold / RoseGold / Silver Basin Line Series"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9601-BLK",
+      "chosen_page": 158,
+      "chosen": [
+        "10290",
+        "",
+        "BLK",
+        "21”x14”",
+        "Black Glossy Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "10290",
+          "finish": "",
+          "finish_code": "BLK",
+          "size": "21”x14”",
+          "category": "Black Glossy Wallhung Toilet"
+        },
+        {
+          "mrp": "14990",
+          "finish": "BLACK GLOSSY",
+          "finish_code": "BLK",
+          "size": "21”x14”",
+          "category": "Wallhung Toilet with Inbuilt Jet"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9629-BLM",
+      "chosen_page": 169,
+      "chosen": [
+        "25990",
+        "BLACK MATT",
+        "BLM",
+        "21”x15”",
+        "Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "BLACK MATT",
+          "finish_code": "BLM",
+          "size": "21”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "BLACK",
+          "finish_code": "BLM",
+          "size": "21”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": false
+    },
+    {
+      "code": "SC-9629-BRM",
+      "chosen_page": 169,
+      "chosen": [
+        "25990",
+        "BROWN MATT",
+        "BRM",
+        "21”x15”",
+        "Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "BROWN MATT",
+          "finish_code": "BRM",
+          "size": "21”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "BROWN MATT",
+          "finish_code": "BRM",
+          "size": "21”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": false
+    },
+    {
+      "code": "SC-9629-CRM",
+      "chosen_page": 166,
+      "chosen": [
+        "26990",
+        "CREAM MATT",
+        "CRM",
+        "21”x15”",
+        "Tornado Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "CREAM MATT",
+          "finish_code": "CRM",
+          "size": "21”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "CREAM MATT",
+          "finish_code": "CRM",
+          "size": "21”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9629-GM",
+      "chosen_page": 169,
+      "chosen": [
+        "25990",
+        "GREY MATT",
+        "GM",
+        "21”x15”",
+        "Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "GREY MATT",
+          "finish_code": "GM",
+          "size": "21”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "",
+          "finish_code": "GM",
+          "size": "21”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": false
+    },
+    {
+      "code": "SC-9629-JET",
+      "chosen_page": 159,
+      "chosen": [
+        "37990",
+        "",
+        "JET",
+        "21”x 15”",
+        "Wallhung Toilet with Inbuilt Jet"
+      ],
+      "instances": [
+        {
+          "mrp": "19990",
+          "finish": "",
+          "finish_code": "JET",
+          "size": "21”x14”",
+          "category": "Wallhung Toilet with Inbuilt Jet"
+        },
+        {
+          "mrp": "37990",
+          "finish": "",
+          "finish_code": "JET",
+          "size": "21”x 15”",
+          "category": "Wallhung Toilet with Inbuilt Jet"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9644-BLM",
+      "chosen_page": 165,
+      "chosen": [
+        "26990",
+        "BLACK MATT",
+        "BLM",
+        "20”x15”",
+        "Tornado Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "BLACK MATT",
+          "finish_code": "BLM",
+          "size": "20”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "BLACK MATT",
+          "finish_code": "BLM",
+          "size": "20”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9644-BRM",
+      "chosen_page": 168,
+      "chosen": [
+        "25990",
+        "BROWN MATT",
+        "BRM",
+        "20”x15”",
+        "Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "BROWN MATT",
+          "finish_code": "BRM",
+          "size": "20”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "BROWN",
+          "finish_code": "BRM",
+          "size": "20”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": false
+    },
+    {
+      "code": "SC-9644-CRM",
+      "chosen_page": 168,
+      "chosen": [
+        "25990",
+        "CREAM MATT",
+        "CRM",
+        "20”x15”",
+        "Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "CREAM MATT",
+          "finish_code": "CRM",
+          "size": "20”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "CREAM MATT",
+          "finish_code": "CRM",
+          "size": "20”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": false
+    },
+    {
+      "code": "SC-9644-GM",
+      "chosen_page": 168,
+      "chosen": [
+        "25990",
+        "GREY MATT",
+        "GM",
+        "20”x15”",
+        "Matt Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "25990",
+          "finish": "GREY MATT",
+          "finish_code": "GM",
+          "size": "20”x15”",
+          "category": "Matt Wallhung Toilet"
+        },
+        {
+          "mrp": "26990",
+          "finish": "GREY MATT",
+          "finish_code": "GM",
+          "size": "20”x15”",
+          "category": "Tornado Matt Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": false
+    },
+    {
+      "code": "SC-9701",
+      "chosen_page": 155,
+      "chosen": [
+        "7990",
+        "",
+        "",
+        "20”X11”",
+        "White Wallhung Toilet"
+      ],
+      "instances": [
+        {
+          "mrp": "12990",
+          "finish": "",
+          "finish_code": "",
+          "size": "20”X11”",
+          "category": "White Wallhung Toilet"
+        },
+        {
+          "mrp": "7990",
+          "finish": "",
+          "finish_code": "",
+          "size": "20”X11”",
+          "category": "White Wallhung Toilet"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9724-C",
+      "chosen_page": 63,
+      "chosen": [
+        "21990",
+        "",
+        "C",
+        "13”x13”",
+        "Crystal Glass Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "19990",
+          "finish": "",
+          "finish_code": "C",
+          "size": "16”x16”",
+          "category": "Waterfall Spout"
+        },
+        {
+          "mrp": "21990",
+          "finish": "",
+          "finish_code": "C",
+          "size": "13”x13”",
+          "category": "Crystal Glass Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9733",
+      "chosen_page": 260,
+      "chosen": [
+        "45990",
+        "GOLD",
+        "",
+        "",
+        "Shower Panel"
+      ],
+      "instances": [
+        {
+          "mrp": "45990",
+          "finish": "",
+          "finish_code": "",
+          "size": "",
+          "category": "Shower Panel"
+        },
+        {
+          "mrp": "45990",
+          "finish": "GOLD",
+          "finish_code": "",
+          "size": "",
+          "category": "Shower Panel"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9740",
+      "chosen_page": 78,
+      "chosen": [
+        "10990",
+        "BLACK",
+        "",
+        "19”x12”",
+        "Acrylic Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "10990",
+          "finish": "",
+          "finish_code": "",
+          "size": "19”x12”",
+          "category": "Acrylic Basin"
+        },
+        {
+          "mrp": "10990",
+          "finish": "BLACK",
+          "finish_code": "",
+          "size": "19”x12”",
+          "category": "Acrylic Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9742",
+      "chosen_page": 80,
+      "chosen": [
+        "11990",
+        "",
+        "",
+        "19”x14”",
+        "Artificial Stone Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "11990",
+          "finish": "",
+          "finish_code": "",
+          "size": "19”x14”",
+          "category": "Artificial Stone Basin"
+        },
+        {
+          "mrp": "11990",
+          "finish": "BLACK",
+          "finish_code": "",
+          "size": "19”x14”",
+          "category": "Artificial Stone Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9816",
+      "chosen_page": 115,
+      "chosen": [
+        "10590",
+        "",
+        "",
+        "20”x13”",
+        "Pastel Color Design Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "10590",
+          "finish": "",
+          "finish_code": "",
+          "size": "20”x13”",
+          "category": "Pastel Color Design Basin"
+        },
+        {
+          "mrp": "10590",
+          "finish": "PINK MATT",
+          "finish_code": "",
+          "size": "20”x13”",
+          "category": "Pastel Color Design Basin"
+        }
+      ],
+      "kept_baseline": true
+    },
+    {
+      "code": "SC-9956",
+      "chosen_page": 46,
+      "chosen": [
+        "49990",
+        "GOLD",
+        "",
+        "16”x 16”x 34”",
+        "Ceramic Pedestal Basin"
+      ],
+      "instances": [
+        {
+          "mrp": "49990",
+          "finish": "",
+          "finish_code": "",
+          "size": "16”x 16”x 34”",
+          "category": "Ceramic Pedestal Basin"
+        },
+        {
+          "mrp": "49990",
+          "finish": "GOLD",
+          "finish_code": "",
+          "size": "16”x 16”x 34”",
+          "category": "Ceramic Pedestal Basin"
+        }
+      ],
+      "kept_baseline": true
+    }
+  ]
+}

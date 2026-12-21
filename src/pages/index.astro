@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import Base from '../layouts/Base.astro';
+import { publicConfig } from '../lib/config';
+---
+
+<Base title={publicConfig.storeName} description="Bathroom and kitchen fittings.">
+  <section>
+    <h1>{publicConfig.storeName}</h1>
+    <p>Phase 1 foundation is in place. The catalogue and design system arrive in the next phases.</p>
+  </section>
+</Base>

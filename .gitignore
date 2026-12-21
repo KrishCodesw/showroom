@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+.output/
+
+# local Cloudflare / Wrangler state
+.wrangler/
+.dev.vars
+
+# environment (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# tests and tooling caches
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.vite/
+
+# python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
