@@ -1,0 +1,323 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import { publicConfig } from '../../lib/config';
+import ProductCard from '../../components/ProductCard.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { groupByFinishFamily } from '../../lib/catalogue/helpers';
+import catalogueData from '../../data/catalogue/catalogue.json';
+
+type CatProduct = (typeof catalogueData.products)[number];
+const { categories, byCategory } = catalogueData as {
+  categories: Array<{ slug: string; name: string; productCount: number }>;
+  byCategory: Record<string, CatProduct[]>;
+  products: CatProduct[];
+};
+
+export function getStaticPaths() {
+  return catalogueData.categories.map((category) => ({
+    params: { category: category.slug },
+    props: { category: category.slug },
+  }));
+}
+
+const { category } = Astro.props;
+
+const categoryData = categories.find((c) => c.slug === category);
+if (!categoryData) {
+  return Astro.redirect('/');
+}
+
+const allProducts: CatProduct[] = (byCategory as Record<string, CatProduct[]>)[category] ?? [];
+
+// Unique filter values from products in this category.
+const finishOptions = [
+  ...new Set(allProducts.map((p: CatProduct) => p.finishCode).filter((code): code is string => code !== null)),
+].sort();
+const sizeOptions = [
+  ...new Set(allProducts.map((p: CatProduct) => p.sizeLabel).filter((label): label is string => label !== null)),
+].sort();
+
+// Price range from products with prices.
+const pricedProducts = allProducts.filter((p: CatProduct) => p.effectivePricePaise !== null);
+
+// Parse URL query params for filters (used by the client-side filter script).
+const url = new URL(Astro.request.url);
+const currentFinish = url.searchParams.get('finish') ?? '';
+const currentSize = url.searchParams.get('size') ?? '';
+const currentMinPrice = url.searchParams.get('minPrice') ?? '';
+const currentMaxPrice = url.searchParams.get('maxPrice') ?? '';
+
+// Filter products server-side for the initial render.
+function priceMatches(product: CatProduct): boolean {
+  if (!product.effectivePricePaise) return !currentMinPrice && !currentMaxPrice;
+  if (currentMinPrice && product.effectivePricePaise < Number.parseInt(currentMinPrice, 10)) return false;
+  if (currentMaxPrice && product.effectivePricePaise > Number.parseInt(currentMaxPrice, 10)) return false;
+  return true;
+}
+
+const filteredProducts = allProducts.filter((product: CatProduct) => {
+  if (currentFinish && product.finishCode !== currentFinish) return false;
+  if (currentSize && product.sizeLabel !== currentSize) return false;
+  return priceMatches(product);
+});
+
+// Group by finish family for the product grid (one representative per finish family).
+const byFamily = groupByFinishFamily(filteredProducts);
+const gridProducts: CatProduct[] = [];
+for (const [, family] of byFamily) {
+  gridProducts.push(family[0]! as CatProduct);
+}
+---
+
+<Base
+  title={`${categoryData.name} — ${publicConfig.storeName}`}
+  description={`${categoryData.name}: ${filteredProducts.length} fittings from ${publicConfig.storeName}`}
+>
+  <nav class="category-page__nav" aria-label="Breadcrumbs">
+    <ol class="breadcrumb">
+      <li><a href="/">{publicConfig.storeName}</a></li>
+      <li><a href="/c/{category}">{categoryData.name}</a></li>
+    </ol>
+  </nav>
+
+  <header class="category-page__header">
+    <h1>{categoryData.name}</h1>
+    <p class="category-page__count">
+      {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+    </p>
+  </header>
+
+  <div class="category-page__toolbar">
+    <CategoryNav categories={categories} current={category} />
+    <div class="toolbar-actions">
+      <button class="button button--quiet" id="open-filters">Filters</button>
+    </div>
+  </div>
+
+  <div class="category-page__content">
+    <aside class="filters-panel" id="filters-panel" hidden>
+      <div class="filters-panel__header">
+        <h2>Filters</h2>
+        <button class="button button--quiet" id="close-filters">Close</button>
+      </div>
+      <form class="filters-form" id="filters-form">
+        {finishOptions.length > 0 && (
+          <>
+            <fieldset>
+              <legend>Finish</legend>
+              <div class="filter-options">
+                <label class="filter-option">
+                  <input
+                    type="radio"
+                    name="finish"
+                    value=""
+                    checked={currentFinish === ''}
+                  />
+                  <span>All</span>
+                </label>
+                {finishOptions.map((finish) => (
+                  <label class="filter-option">
+                    <input
+                      type="radio"
+                      name="finish"
+                      value={finish}
+                      checked={currentFinish === finish}
+                    />
+                    <span>{finish}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
+        {sizeOptions.length > 0 && (
+          <>
+            <fieldset>
+              <legend>Size</legend>
+              <div class="filter-options">
+                <label class="filter-option">
+                  <input
+                    type="radio"
+                    name="size"
+                    value=""
+                    checked={currentSize === ''}
+                  />
+                  <span>All</span>
+                </label>
+                {sizeOptions.map((size) => (
+                  <label class="filter-option">
+                    <input type="radio" name="size" value={size} checked={currentSize === size} />
+                    <span>{size}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
+        {pricedProducts.length > 0 && (
+          <>
+            <fieldset>
+              <legend>Price (₹)</legend>
+              <div class="filter-range">
+                <label>
+                  <span>Min</span>
+                  <input type="number" name="minPrice" min="0" step="100" value={currentMinPrice} />
+                </label>
+                <label>
+                  <span>Max</span>
+                  <input type="number" name="maxPrice" min="0" step="100" value={currentMaxPrice} />
+                </label>
+              </div>
+              <button class="button" type="submit">Show results</button>
+            </fieldset>
+          </>
+        )}
+      </form>
+    </aside>
+
+    <main class="category-page__main">
+      {filteredProducts.length === 0 ? (
+        <section class="empty-state">
+          <h2>No products found</h2>
+          <p>Try adjusting your filters or browse all fittings.</p>
+          <a class="button" href={`/c/${category}`}>Clear filters</a>
+        </section>
+      ) : (
+        <div class="product-grid" id="product-grid">
+          {gridProducts.map((product) => (
+            <ProductCard product={product} />
+          ))}
+        </div>
+      )}
+    </main>
+  </div>
+</Base>
+
+<style>
+  .category-page__nav { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); }
+  .breadcrumb {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .breadcrumb li { display: inline; }
+  .breadcrumb a { color: var(--color-action); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .category-page__header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-6); }
+  .category-page__header h1 { font-size: var(--text-lg); letter-spacing: -0.03em; margin: 0; }
+  .category-page__count { color: var(--color-muted); font-size: var(--text-sm); margin: 0; }
+
+  .category-page__toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8); flex-wrap: wrap; gap: var(--space-4); }
+  .toolbar-actions { display: flex; gap: var(--space-3); }
+
+  .category-page__content { display: grid; grid-template-columns: 1fr; gap: var(--space-8); }
+
+  .filters-panel {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    padding: var(--space-6);
+  }
+  .filters-panel__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
+  .filters-panel__header h2 { margin: 0; font-size: var(--text-md); }
+  .filters-form { display: grid; gap: var(--space-6); }
+  .filters-form fieldset {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    margin: 0;
+  }
+  .filters-form legend {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    padding: 0 var(--space-2);
+  }
+  .filter-options { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+  .filter-option { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; font-size: var(--text-sm); }
+  .filter-option input { width: 1.25rem; height: 1.25rem; }
+  .filter-range { display: flex; gap: var(--space-4); margin-top: var(--space-4); }
+  .filter-range label { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; }
+  .filter-range label span { font-size: var(--text-xs); color: var(--color-muted); }
+  .filter-range input { min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--space-16) 0;
+    color: var(--color-muted);
+  }
+  .empty-state h2 { font-size: var(--text-lg); margin: 0 0 var(--space-4); }
+  .empty-state p { margin: 0 0 var(--space-6); }
+
+  .product-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 600px) {
+    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1280px) {
+    .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 900px) {
+    .category-page__content { grid-template-columns: 260px 1fr; }
+    .filters-panel { position: sticky; top: var(--space-6); }
+  }
+
+  @media (max-width: 600px) {
+    .category-page__header { flex-direction: column; gap: var(--space-3); align-items: stretch; }
+    .filters-panel { padding: var(--space-4); }
+    .category-page__toolbar { flex-direction: column; align-items: stretch; gap: var(--space-4); }
+    .toolbar-actions { width: 100%; justify-content: flex-end; }
+    #open-filters { width: 100%; justify-content: center; }
+  }
+</style>
+
+<script>
+  // Client-side filter handling: update URL and reload to get server-rendered state.
+  // Back button restores URL and scroll position naturally.
+  const form = document.getElementById('filters-form');
+  const openBtn = document.getElementById('open-filters');
+  const closeBtn = document.getElementById('close-filters');
+  const panel = document.getElementById('filters-panel');
+
+  if (openBtn && panel) {
+    openBtn.addEventListener('click', () => {
+      panel.hidden = false;
+      openBtn.hidden = true;
+    });
+  }
+  if (closeBtn && panel && openBtn) {
+    closeBtn.addEventListener('click', () => {
+      panel.hidden = true;
+      openBtn.hidden = false;
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form as HTMLFormElement);
+      const params = new URLSearchParams();
+      for (const [key, value] of data.entries()) {
+        if (value) params.set(key, String(value));
+      }
+      const url = new URL(window.location.href);
+      url.search = params.toString();
+      window.history.pushState({}, '', url);
+      window.location.reload();
+    });
+  }
+</script>

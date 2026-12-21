@@ -26,6 +26,7 @@
     "import": "tsx scripts/import-catalogue.ts",
     "import:report": "tsx scripts/import-catalogue.ts --report reports/import-report.json",
     "styleguide:data": "tsx scripts/export-styleguide.ts",
+    "export:catalogue": "tsx scripts/export-catalogue.ts",
     "e2e": "playwright test",
     "extract": "python -X utf8 scripts/extract_scuba_all.py --out-dir data/raw --report reports/extraction-report.json"
   },

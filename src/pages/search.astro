@@ -1,0 +1,199 @@
+---
+export const prerender = true;
+import Base from '../layouts/Base.astro';
+import { publicConfig } from '../lib/config';
+import ProductCard from '../components/ProductCard.astro';
+import catalogueData from '../data/catalogue/catalogue.json';
+import { groupByFinishFamily } from '../lib/catalogue/helpers';
+
+type CatProduct = (typeof catalogueData.products)[number];
+const { products: allProducts, categories } = catalogueData as {
+  products: CatProduct[];
+  categories: { slug: string; name: string; productCount: number }[];
+};
+
+const url = new URL(Astro.request.url);
+const query = url.searchParams.get('q') ?? '';
+const categoryFilter = url.searchParams.get('category') ?? '';
+
+// Filter products by search query (matches code, title, category, finish).
+function matchesQuery(product: CatProduct): boolean {
+  if (!query) return false;
+  const q = query.toLowerCase();
+  const searchable = [
+    product.code,
+    product.title,
+    product.categoryName,
+    product.finishLabel,
+    product.sizeLabel,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return searchable.includes(q);
+}
+
+const filtered = allProducts.filter((product: CatProduct) => {
+  if (query && !matchesQuery(product)) return false;
+  if (categoryFilter && product.categorySlug !== categoryFilter) return false;
+  return true;
+});
+
+// Group by finish family for the grid.
+const byFamily = groupByFinishFamily(filtered);
+const gridProducts: CatProduct[] = [];
+for (const [, family] of byFamily) {
+  gridProducts.push(family[0]! as CatProduct);
+}
+---
+
+<Base
+  title={query ? `"${query}" — ${publicConfig.storeName}` : `Search — ${publicConfig.storeName}`}
+  description={query ? `Search results for "${query}"` : 'Search bathroom and kitchen fittings.'}
+>
+  <nav class="search-page__nav" aria-label="Breadcrumbs">
+    <ol class="breadcrumb">
+      <li><a href="/">{publicConfig.storeName}</a></li>
+      <li>Search</li>
+    </ol>
+  </nav>
+
+  <header class="search-page__header">
+    <h1>Search</h1>
+    <form class="search-form" id="search-form" action="/search" method="get">
+      <div class="search-form__field">
+        <label for="search-input" class="visually-hidden">Search products, codes or categories</label>
+        <input
+          id="search-input"
+          name="q"
+          type="search"
+          value={query}
+          placeholder="Search by code (e.g. SC-1102) or product name"
+          inputmode="text"
+          autocapitalize="characters"
+        />
+        <button class="button" type="submit">Search</button>
+      </div>
+      {categories.length > 0 && (
+        <select name="category" class="search-form__select">
+          <option value="">All categories</option>
+          {categories.map((cat) => (
+            <option value={cat.slug} selected={categoryFilter === cat.slug}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+      )}
+    </form>
+  </header>
+
+  {query === '' && categoryFilter === '' ? (
+    <section class="search-page__empty">
+      <h2>Search fittings</h2>
+      <p>Enter a product code (e.g. SC-1102, SC-1102-CP) or a product name to search.</p>
+    </section>
+  ) : filtered.length === 0 ? (
+    <section class="search-page__empty">
+      <h2>No results found</h2>
+      <p>Try a different code or browse by category.</p>
+      <a class="button" href="/">Browse all fittings</a>
+    </section>
+  ) : (
+    <section class="search-page__results">
+      <p class="search-page__count">
+        {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
+        {query ? ` for <strong>"${query}"</strong>` : ''}
+      </p>
+      <div class="product-grid" id="product-grid">
+        {gridProducts.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .search-page__nav { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); }
+  .breadcrumb {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .breadcrumb li { display: inline; }
+  .breadcrumb a { color: var(--color-action); text-decoration: none; }
+
+  .search-page__header { margin-bottom: var(--space-8); }
+  .search-page__header h1 { font-size: var(--text-lg); letter-spacing: -0.03em; margin: 0 0 var(--space-6); }
+
+  .search-form { display: grid; gap: var(--space-4); }
+  .search-form__field { display: flex; gap: var(--space-3); }
+  .search-form__field input {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-md);
+    font-family: inherit;
+  }
+  .search-form__select {
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-md);
+    font-family: inherit;
+    background: var(--color-surface);
+  }
+
+  .search-page__empty {
+    text-align: center;
+    padding: var(--space-16) 0;
+    color: var(--color-muted);
+  }
+  .search-page__empty h2 { font-size: var(--text-lg); margin: 0 0 var(--space-4); }
+  .search-page__empty p { margin: 0 0 var(--space-6); }
+
+  .search-page__count {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    margin: 0 0 var(--space-6);
+  }
+
+  .product-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 600px) {
+    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1280px) {
+    .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .search-form__field { flex-direction: column; }
+    .search-form__field input { min-height: 2.5rem; }
+    .search-form__select { min-height: 2.5rem; }
+  }
+</style>

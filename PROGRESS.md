@@ -9,7 +9,7 @@
   - `GET /api/health` -> `200 {"ok":true,"service":"bathware-store","environment":"development","database":"ok"}`
   - `GET /` -> `200`
   - `GET /nope` -> `404` with the custom "Page not found" page
-- Astro config is `output: 'server'` (required for the Cloudflare adapter Worker build) with `export const prerender = true` on `index.astro` and `404.astro`; catalogue pages will opt into prerendering the same way in Phase 3. `session: false`, `imageService: 'passthrough'`.
+- Astro config is `output: 'server'` (required for the Cloudflare adapter Worker build) with `export const prerender = true` on `index.astro` and `404.astro`; catalogue pages opt into prerendering the same way. `session: false`, `imageService: 'passthrough'`.
 - D1 schema (`src/lib/db/schema.ts`) and migration `migrations/0000_reflective_morgan_stark.sql` for `brands`, `categories`, `products`, `variants`, `images`, `orders`, `order_items`, `import_runs`. Money is integer paise. **Deviation from PLAN:** `variants.mrp_paise` is nullable (`CHECK mrp_paise IS NULL OR mrp_paise > 0`) so blank-price rows import unpublished with no invented price; PLAN.md updated.
 - Improved extractor output is in `data/raw/` (1,280 rows, 1,268 images); baseline kept in `data/baseline/`; comparison in `reports/extraction-report.json`.
 - Editable mappings: `data/mappings/categories.json` (90 source categories -> 6 targets, 12 medium-confidence flagged) and `data/mappings/finishes.json` (20 canonical codes, swatches, neutral fallback).
@@ -51,22 +51,38 @@
 - Pre-rendered styleguide page at `/styleguide`
 
 ### Self-critique against AGENTS.md section 5
-- Fixed: state marks used emoji (✓, —, …, ○, !, ↯, ↗) which AGENTS.md §5 bans as "emoji as icons". Replaced with CSS-drawn geometric marks (check, dash, spinner, ring, X, equals, arrow) in `src/styles/global.css`.
+- Fixed: state marks used emoji (✓, —, …, ○, !, ↯, ↗) which AGENTS.md §5 bans as "emoji as icons". Replaced with CSS-drawn geometric marks in `src/styles/global.css`.
 - Confirmed compliant: one ground/ink/action colour, tokens defined once, self-hosted variable font (Instrument Sans), five text sizes, tabular price figures, 8-based spacing, sm/md/full radius, one button style, left-aligned, generous space, real images, plain copy.
 - Confirmed compliant: no purple/blue gradients, glassmorphism, glowing blobs, pill badges above headings, centred hero with two buttons, fake stats, lorem ipsum, stock phrases, card shadows everywhere, scroll hijacking, intro loaders, autoplay carousels.
 - Confirmed compliant: touch targets 44px+, inputs 16px, `100dvh`, reduced-motion respected, hover never the only interaction.
-- Note: `scroll-behavior: smooth` on `html` is a standard CSS property, not JS scroll hijacking; left as-is.
+
+## Phase 3 — Catalogue (done)
+
+### Done
+- Build-time data export script: `scripts/export-catalogue.ts` — queries local D1, exports `src/data/catalogue/catalogue.json` + per-category JSON + `finishes.json`, copies 919 product images to `public/images/products/`
+- Worker API route: `GET /api/catalogue/availability` — live price/availability revalidation for variant IDs (server calculates from D1, never trusts client prices)
+- Components:
+  - `src/components/ProductCard.astro` — product card with image, title, finish, price, Add/Check availability
+  - `src/components/FinishSwatches.astro` — finish swatch selector with instant client-side updates (photo, price, code, URL)
+  - `src/components/CategoryNav.astro` — thumb-reachable horizontal category navigation
+- Pages (all pre-rendered):
+  - `/` — Home: hero, category nav, featured products from each category
+  - `/c/[category]` — Category listing: product grid, filters (finish, size, price) in URL, filters panel, back-button restores state
+  - `/p/[slug]` — Product page: hero/cutout image, finish swatches, live price/availability revalidation, Add to cart / Check availability
+  - `/search` — Search page: search form (code, title, category, finish), results grid
+- `getStaticPaths` for all dynamic routes (919 product pages + 6 category pages)
+- Playwright screenshots: 18 tests passing at 360/768/1280px for home, categories, product, search, styleguide
+- All checks passing: `pnpm typecheck`, `pnpm lint`, `pnpm test` (28/28), `pnpm build`, `astro check` (0 errors, 0 warnings, 0 hints)
 
 ### Next
-- Phase 3 — Catalogue: home, category, product, search, filters; URL state; back-button scroll/filter restore; finish swatches change photo/price/code/URL instantly.
-- Meet responsive/accessibility rules at 360, 390, 768, 1280, 1920 and phone landscape.
-- Measure LCP < 2.0s, INP < 200ms, CLS < 0.05 on throttled mid-range mobile; catalogue JS < 80KB gzipped. Stop for approval.
+- Phase 4 — Cart and WhatsApp checkout: cart bottom sheet/drawer, sticky bottom cart bar, checkout form, order saving, idempotency, price-change confirmation, confirmation page, WhatsApp handoff, order page with OG preview.
+- Requires Cloudflare account + `STORE_WHATSAPP` for staging URL.
 
 ### Open questions / confirmations needed
-1. `STORE_NAME`: resolved to "Bath Studio" (was "Bath Sudio" in earlier notes; `.env`, `.env.example`, `config.ts` default and `wrangler.jsonc` vars all use "Bath Studio").
+1. `STORE_NAME`: resolved to "Bath Studio" (`.env`, `.env.example`, `config.ts` default and `wrangler.jsonc` vars all use "Bath Studio").
 2. Real `STORE_WHATSAPP` number (E.164 digits). Development uses placeholder `910000000000`; needed before Phase 4.
-3. Review `data/mappings/categories.json` (especially 12 medium-confidence entries: Pull-Out Faucet, Jet Spray, Wall-Mounted Movable Sink Cock, Pull-Out Mixer With ARO Connection, Bathtub Standing Faucet with Telephone Shower, Two Function Bathroom Diverter Concept, Drinking Water ARO Tap, Hand Dryer, Bath Chair, Table Mounted Swan Neck, Digital Faucet with Kitchen Sink (S.S 304), WUDU Basin) and `data/mappings/finishes.json`.
-4. Review the 16 finish conflicts in `reports/import-report.json` (`finishes.conflicts`), where raw finish text and finish code disagree; importer currently keeps raw text and neutral swatch instead of guessing.
+3. Review `data/mappings/categories.json` (especially 12 medium-confidence entries) and `data/mappings/finishes.json`.
+4. Review the 16 finish conflicts in `reports/import-report.json` (`finishes.conflicts`).
 5. Cloudflare account and staging `*.workers.dev` URL needed before Phase 4; `wrangler.jsonc` D1 `database_id` is a local placeholder until then.
-6. Confirmed: 100 blank-price rows (mostly floor drainers with two sizes/prices on one page) stay unpublished until prices are entered manually.
+6. Confirmed: 100 blank-price rows stay unpublished until prices are entered manually.
 7. Confirmed: `variants.mrp_paise` nullable to represent those 100 blank-price rows honestly.

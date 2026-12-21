@@ -1,0 +1,156 @@
+---
+interface Props {
+  family: {
+    baseCode: string;
+    products: Array<{
+      code: string;
+      slug: string;
+      title: string;
+      finishLabel: string | null;
+      finishCode: string | null;
+      finishSwatchColor: string;
+      isSwatchUnknown: boolean;
+      effectivePricePaise: number | null;
+      priceText: string;
+      imageUrl: string | null;
+      imageWidth: number | null;
+      imageHeight: number | null;
+      imageKind: string | null;
+      isLowRes: boolean;
+      alt: string;
+      available: boolean;
+    }>;
+    current: {
+      code: string;
+      slug: string;
+    };
+  };
+}
+
+const { family } = Astro.props;
+---
+
+<div class="finish-swatches" aria-label="Finish options">
+  {family.products.map((product) => {
+    const isSelected = product.slug === family.current.slug;
+    const swatchStyle = product.finishSwatchColor
+      ? `background: ${product.finishSwatchColor};`
+      : `background: var(--swatch-neutral);`;
+    return (
+      <button
+        class:list={[
+          'finish-swatches__button',
+          { 'is-selected': isSelected },
+        ]}
+        type="button"
+        data-slug={product.slug}
+        data-code={product.code}
+        data-finish={product.finishLabel ?? product.finishCode ?? ''}
+        data-price={product.priceText}
+        data-image={product.imageUrl ?? ''}
+        data-image-width={String(product.imageWidth ?? 0)}
+        data-image-height={String(product.imageHeight ?? 0)}
+        data-image-kind={product.imageKind ?? ''}
+        data-is-low-res={String(product.isLowRes)}
+        data-alt={product.alt}
+        data-available={String(product.available)}
+        aria-pressed={isSelected}
+        aria-label={`${product.finishLabel || product.finishCode || 'Finish'} — ${product.priceText}`}
+        style={swatchStyle}
+      >
+        <span class="finish-swatches__label">{product.finishLabel || product.finishCode || '—'}</span>
+      </button>
+    );
+  })}
+</div>
+
+<style>
+  .finish-swatches {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .finish-swatches__button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    min-height: 3.5rem;
+    min-width: 3.5rem;
+  }
+  .finish-swatches__button:hover { border-color: var(--color-ink); }
+  .finish-swatches__button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .finish-swatches__button.is-selected {
+    border-color: var(--color-action);
+    box-shadow: 0 0 0 2px var(--color-ground), 0 0 0 4px var(--color-action);
+  }
+  .finish-swatches__label {
+    font-size: var(--text-xs);
+    line-height: 1.25;
+    text-align: center;
+    display: block;
+    margin-top: var(--space-1);
+  }
+
+  @media (max-width: 600px) {
+    .finish-swatches__button {
+      min-height: 3rem;
+      min-width: 3rem;
+      padding: var(--space-1);
+    }
+    .finish-swatches__label { font-size: 0.65rem; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.finish-swatches__button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const slug = button.dataset.slug;
+      const code = button.dataset.code;
+      const finish = button.dataset.finish ?? '';
+      const price = button.dataset.price ?? '';
+      const image = button.dataset.image ?? '';
+      const imageWidth = Number.parseInt(button.dataset.imageWidth ?? '0', 10);
+      const imageHeight = Number.parseInt(button.dataset.imageHeight ?? '0', 10);
+      const imageKind = button.dataset.imageKind ?? '';
+      const isLowRes = button.dataset.isLowRes === 'true';
+      const alt = button.dataset.alt ?? '';
+      const available = button.dataset.available === 'true';
+
+      // Update URL without reload.
+      if (slug && window.history && window.history.pushState) {
+        const url = new URL(window.location.href);
+        url.pathname = `/p/${slug}`;
+        window.history.pushState({ path: url.pathname }, '', url.pathname);
+      }
+
+      // Dispatch custom event for the page to update the main content.
+      button.closest('.finish-swatches')?.dispatchEvent(
+        new CustomEvent('finish-selected', {
+          detail: { slug, code, finish, price, image, imageWidth, imageHeight, imageKind, isLowRes, alt, available },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+
+      // Update visual selection.
+      document.querySelectorAll<HTMLElement>('.finish-swatches__button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === button));
+        b.classList.toggle('is-selected', b === button);
+      });
+    });
+  });
+</script>

@@ -2,11 +2,175 @@
 export const prerender = true;
 import Base from '../layouts/Base.astro';
 import { publicConfig } from '../lib/config';
+import { groupByFinishFamily } from '../lib/catalogue/helpers';
+import ProductCard from '../components/ProductCard.astro';
+
+import catalogueData from '../data/catalogue/catalogue.json';
+
+type CatProduct = (typeof catalogueData.products)[number];
+const { categories, byCategory } = catalogueData as {
+  categories: { slug: string; name: string; productCount: number }[];
+  byCategory: Record<string, CatProduct[]>;
+  products: CatProduct[];
+};
+
+// Featured products: up to 4 from each of the first 3 categories (for a warm showroom feel).
+const featured: CatProduct[] = [];
+for (const category of categories.slice(0, 3)) {
+  const products = byCategory[category.slug] ?? [];
+  for (const product of products.slice(0, 4)) {
+    if (!featured.some((item) => item.code === product.code)) {
+      featured.push(product);
+    }
+  }
+}
+
+// Group featured by finish family so the card shows one representative per family.
+const byFamily = groupByFinishFamily(featured);
+const familyReps: CatProduct[] = [];
+for (const [, family] of byFamily) {
+  familyReps.push(family[0]! as CatProduct);
+}
 ---
 
-<Base title={publicConfig.storeName} description="Bathroom and kitchen fittings.">
-  <section>
-    <h1>{publicConfig.storeName}</h1>
-    <p>Phase 1 foundation is in place. The catalogue and design system arrive in the next phases.</p>
+<Base title={publicConfig.storeName} description="Bathroom and kitchen fittings — basins, toilets, faucets, showers, kitchen and drains.">
+  <section class="home__hero" aria-labelledby="home-title">
+    <div class="home__hero__content">
+      <h1 id="home-title">{publicConfig.storeName}</h1>
+      <p class="home__hero__lede">
+        Bathroom and kitchen fittings for the considered home. Real photography,
+        clear prices, no invented discounts.
+      </p>
+      <a class="button" href="/c/basins">Shop Basins</a>
+      <a class="button button--quiet" href="/styleguide">UI inventory</a>
+    </div>
+  </section>
+
+  <section class="home__categories" aria-labelledby="categories-title">
+    <h2 id="categories-title" class="visually-hidden">Shop by category</h2>
+    <nav class="category-nav" aria-label="Shop by category">
+      {categories.map((category) => {
+        const count = byCategory[category.slug]?.length ?? 0;
+        return (
+          <a
+            class="category-nav__item"
+            href={`/c/${category.slug}`}
+            aria-label={`${category.name}, ${count} products`}
+          >
+            <span class="category-nav__label">{category.name}</span>
+            <span class="category-nav__count">{count}</span>
+          </a>
+        );
+      })}
+    </nav>
+  </section>
+
+  <section class="home__featured" aria-labelledby="featured-title">
+    <h2 id="featured-title">Featured</h2>
+    <div class="product-grid">
+      {familyReps.map((product) => (
+        <ProductCard product={product} />
+      ))}
+    </div>
   </section>
 </Base>
+
+<style>
+  .home__hero {
+    padding: var(--space-12) 0 var(--space-10);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .home__hero__content {
+    max-width: 42ch;
+  }
+  .home__hero h1 {
+    font-size: var(--text-xl);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    margin: 0 0 var(--space-6);
+  }
+  .home__hero__lede {
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-8);
+  }
+  .home__hero .button + .button {
+    margin-left: var(--space-3);
+  }
+
+  .home__categories {
+    padding: var(--space-10) 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .category-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--space-3);
+  }
+  .category-nav::-webkit-scrollbar { display: none; }
+  .category-nav__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    min-height: 2.75rem;
+  }
+  .category-nav__item:hover { border-color: var(--color-ink); }
+  .category-nav__item:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .category-nav__count {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .home__featured {
+    padding: var(--space-10) 0;
+  }
+  .home__featured h2 {
+    font-size: var(--text-lg);
+    letter-spacing: -0.03em;
+    margin: 0 0 var(--space-6);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .home__hero { padding: var(--space-8) 0 var(--space-6); }
+    .home__hero h1 { font-size: var(--text-lg); }
+    .home__hero__lede { font-size: var(--text-md); }
+    .home__categories, .home__featured { padding: var(--space-8) 0; }
+    .category-nav__item { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); }
+  }
+</style>
+
+<script>
+  // Prevent horizontal scroll on the category nav when swiping on touch devices.
+  document.querySelectorAll<HTMLElement>('.category-nav').forEach((nav) => {
+    nav.addEventListener('touchstart', () => {
+      nav.style.touchAction = 'pan-y';
+    });
+  });
+</script>
