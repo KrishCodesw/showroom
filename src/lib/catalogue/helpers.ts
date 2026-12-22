@@ -42,6 +42,33 @@ export function groupByFinishFamily(products: ExportProduct[]): Map<string, Expo
   return map;
 }
 
+/**
+ * The imported title repeats the code, finish and size at the end
+ * ("SCUBA Small Basin Mixer, Black Matt — SC-1016-BLM"). Strip those trailing
+ * segments so a card can show the name once and the finish/size on their own line.
+ */
+export function displayName(
+  title: string,
+  code: string,
+  finishLabel: string | null,
+  sizeLabel: string | null,
+): string {
+  let name = title.trim();
+  const codeSuffix = new RegExp(`\\s*[—-]\\s*${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
+  name = name.replace(codeSuffix, '');
+
+  const segments = name.split(',').map((segment) => segment.trim()).filter(Boolean);
+  const drop = new Set(
+    [finishLabel, sizeLabel]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => value.trim().toLowerCase()),
+  );
+  const kept = segments.filter((segment) => !drop.has(segment.toLowerCase()));
+
+  const result = (kept.length > 0 ? kept : segments).join(', ');
+  return result || title;
+}
+
 /** Find a product by slug in an array. */
 export function findBySlug(products: ExportProduct[], slug: string | undefined): ExportProduct | undefined {
   if (!slug) return undefined;

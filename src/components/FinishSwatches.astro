@@ -1,155 +1,193 @@
 ---
+import { resolveFinish } from '../lib/catalogue/finishes';
+
+interface FamilyProduct {
+  code: string;
+  slug: string;
+  title: string;
+  finishLabel: string | null;
+  finishCode: string | null;
+  sizeLabel: string | null;
+  finishSwatchColor: string;
+  isSwatchUnknown: boolean;
+  effectivePricePaise: number | null;
+  priceText: string;
+  imageUrl: string | null;
+  imageWidth: number | null;
+  imageHeight: number | null;
+  imageKind: string | null;
+  isLowRes: boolean;
+  alt: string;
+  available: boolean;
+}
+
 interface Props {
   family: {
     baseCode: string;
-    products: Array<{
-      code: string;
-      slug: string;
-      title: string;
-      finishLabel: string | null;
-      finishCode: string | null;
-      finishSwatchColor: string;
-      isSwatchUnknown: boolean;
-      effectivePricePaise: number | null;
-      priceText: string;
-      imageUrl: string | null;
-      imageWidth: number | null;
-      imageHeight: number | null;
-      imageKind: string | null;
-      isLowRes: boolean;
-      alt: string;
-      available: boolean;
-    }>;
-    current: {
-      code: string;
-      slug: string;
-    };
+    products: FamilyProduct[];
+    current: { code: string; slug: string };
   };
 }
 
 const { family } = Astro.props;
+const current = family.products.find((product) => product.slug === family.current.slug);
+
+const resolved = family.products.map((product) => resolveFinish(product.finishCode, product.finishLabel));
+const labelCounts = new Map<string, number>();
+for (const finish of resolved) labelCounts.set(finish.label, (labelCounts.get(finish.label) ?? 0) + 1);
+
+function optionLabel(product: FamilyProduct, index: number): string {
+  const finish = resolved[index]!;
+  if (finish.key === 'unspecified') return product.finishLabel || product.finishCode || 'Not specified';
+  return (labelCounts.get(finish.label) ?? 0) > 1 ? `${finish.label} (${product.finishCode ?? product.code})` : finish.label;
+}
 ---
 
-<div class="finish-swatches" aria-label="Finish options">
-  {family.products.map((product) => {
-    const isSelected = product.slug === family.current.slug;
-    const swatchStyle = product.finishSwatchColor
-      ? `background: ${product.finishSwatchColor};`
-      : `background: var(--swatch-neutral);`;
-    return (
-      <button
-        class:list={[
-          'finish-swatches__button',
-          { 'is-selected': isSelected },
-        ]}
-        type="button"
-        data-slug={product.slug}
-        data-code={product.code}
-        data-finish={product.finishLabel ?? product.finishCode ?? ''}
-        data-price={product.priceText}
-        data-image={product.imageUrl ?? ''}
-        data-image-width={String(product.imageWidth ?? 0)}
-        data-image-height={String(product.imageHeight ?? 0)}
-        data-image-kind={product.imageKind ?? ''}
-        data-is-low-res={String(product.isLowRes)}
-        data-alt={product.alt}
-        data-available={String(product.available)}
-        aria-pressed={isSelected}
-        aria-label={`${product.finishLabel || product.finishCode || 'Finish'} — ${product.priceText}`}
-        style={swatchStyle}
-      >
-        <span class="finish-swatches__label">{product.finishLabel || product.finishCode || '—'}</span>
-      </button>
-    );
-  })}
+<div class="finish-picker">
+  <div class="finish-picker__head">
+    <span class="finish-picker__legend">Finish</span>
+    <span class="finish-picker__current" id="finish-current">
+      {current ? optionLabel(current, family.products.indexOf(current)) : 'Not specified'}
+    </span>
+  </div>
+
+  <div class="finish-picker__grid" role="group" aria-label="Choose a finish">
+    {family.products.map((product, index) => {
+      const isSelected = product.slug === family.current.slug;
+      const label = optionLabel(product, index);
+      const chip = resolved[index]?.hex ?? product.finishSwatchColor;
+      return (
+        <button
+          class:list={['finish-swatch', { 'is-selected': isSelected }]}
+          type="button"
+          data-slug={product.slug}
+          data-code={product.code}
+          data-finish={label}
+          data-size={product.sizeLabel ?? ''}
+          data-price={product.priceText}
+          data-image={product.imageUrl ?? ''}
+          data-image-width={String(product.imageWidth ?? 0)}
+          data-image-height={String(product.imageHeight ?? 0)}
+          data-image-kind={product.imageKind ?? ''}
+          data-is-low-res={String(product.isLowRes)}
+          data-alt={product.alt}
+          data-available={String(product.available)}
+          aria-pressed={isSelected}
+          aria-label={`${label} — ${product.priceText}`}
+        >
+          <span class="finish-swatch__chip" style={`background: ${chip}`} aria-hidden="true"></span>
+          <span class="finish-swatch__label">{label}</span>
+        </button>
+      );
+    })}
+  </div>
 </div>
 
 <style>
-  .finish-swatches {
+  .finish-picker__head {
     display: flex;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
   }
-  .finish-swatches__button {
+
+  .finish-picker__legend {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .finish-picker__current {
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .finish-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  .finish-swatch {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2);
+    justify-content: flex-start;
+    gap: var(--space-2);
+    min-height: 4.75rem;
+    padding: var(--space-2) var(--space-1);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius);
     background: var(--color-surface);
-    color: var(--color-ink);
-    font-size: var(--text-xs);
     cursor: pointer;
-    text-decoration: none;
     transition: border-color var(--transition-fast);
-    min-height: 3.5rem;
-    min-width: 3.5rem;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .finish-swatches__button:hover { border-color: var(--color-ink); }
-  }
-  .finish-swatches__button:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .finish-swatches__button.is-selected {
-    border-color: var(--color-action);
-    box-shadow: 0 0 0 2px var(--color-ground), 0 0 0 4px var(--color-action);
-  }
-  .finish-swatches__label {
-    font-size: var(--text-xs);
-    line-height: 1.25;
-    text-align: center;
-    display: block;
-    margin-top: var(--space-1);
   }
 
-  @media (max-width: 600px) {
-    .finish-swatches__button {
-      min-height: 3rem;
-      min-width: 3rem;
-      padding: var(--space-1);
-    }
-    .finish-swatches__label { font-size: 0.65rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .finish-swatch:hover { border-color: var(--color-line-strong); }
   }
+
+  .finish-swatch:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  .finish-swatch.is-selected {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
+  .finish-swatch__chip {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid rgba(23, 22, 20, 0.2);
+  }
+
+  .finish-swatch__label {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .finish-swatch.is-selected .finish-swatch__label { color: var(--color-ink); }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.finish-swatches__button').forEach((button) => {
-    button.addEventListener('click', () => {
-      const slug = button.dataset.slug;
-      const code = button.dataset.code;
-      const finish = button.dataset.finish ?? '';
-      const price = button.dataset.price ?? '';
-      const image = button.dataset.image ?? '';
-      const imageWidth = Number.parseInt(button.dataset.imageWidth ?? '0', 10);
-      const imageHeight = Number.parseInt(button.dataset.imageHeight ?? '0', 10);
-      const imageKind = button.dataset.imageKind ?? '';
-      const isLowRes = button.dataset.isLowRes === 'true';
-      const alt = button.dataset.alt ?? '';
-      const available = button.dataset.available === 'true';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.finish-swatch');
 
-      if (slug && window.history && window.history.pushState) {
-        const url = new URL(window.location.href);
-        url.pathname = `/p/${slug}`;
-        window.history.pushState({ path: url.pathname }, '', url.pathname);
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const detail = {
+        slug: button.dataset.slug ?? '',
+        code: button.dataset.code ?? '',
+        finish: button.dataset.finish ?? '',
+        size: button.dataset.size ?? '',
+        price: button.dataset.price ?? '',
+        image: button.dataset.image ?? '',
+        imageWidth: Number.parseInt(button.dataset.imageWidth ?? '0', 10),
+        imageHeight: Number.parseInt(button.dataset.imageHeight ?? '0', 10),
+        imageKind: button.dataset.imageKind ?? '',
+        isLowRes: button.dataset.isLowRes === 'true',
+        alt: button.dataset.alt ?? '',
+        available: button.dataset.available === 'true',
+      };
+
+      if (detail.slug) {
+        // Replace rather than push: the selected finish is still this product family.
+        window.history.replaceState({}, '', `/p/${detail.slug}`);
       }
 
-      button.closest('.finish-swatches')?.dispatchEvent(
-        new CustomEvent('finish-selected', {
-          detail: { slug, code, finish, price, image, imageWidth, imageHeight, imageKind, isLowRes, alt, available },
-          bubbles: true,
-          composed: true,
-        }),
-      );
+      const currentLabel = document.getElementById('finish-current');
+      if (currentLabel) currentLabel.textContent = detail.finish || 'Not specified';
 
-      document.querySelectorAll<HTMLElement>('.finish-swatches__button').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b === button));
-        b.classList.toggle('is-selected', b === button);
+      buttons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle('is-selected', selected);
+        item.setAttribute('aria-pressed', String(selected));
       });
+
+      document.dispatchEvent(new CustomEvent('finish-selected', { detail }));
     });
   });
 </script>

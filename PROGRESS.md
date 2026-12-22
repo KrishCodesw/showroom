@@ -90,6 +90,22 @@
 - Playwright: 8/8 pages load at 360px and 1280px (`redesign-home`, `redesign-category-basins`, `redesign-product-sc-9815-blm`, `redesign-search`)
 - Impeccable detect: 2 warnings (Instrument Sans flagged as overused font — user approved font changes)
 
+### Phase 3.6 — Redesign pass 2: shell, product pages, ink/pine palette (done, awaiting approval)
+
+### Done
+- Accent changed from brass to monochrome ink actions (`#171614`) with one deep pine accent (`#1f3d35`) for selection/focus. Full palette, type scale and spacing documented in `DESIGN.md` and `/styleguide`.
+- `.shell` container (`78rem` max, responsive gutters) added to every page; header, hero, grids, category bar and footer now share its edges instead of sitting flush to the viewport.
+- Home rebuilt: two-column hero with real product photo, six-category index, eight representative featured fittings, three-step ordering explanation.
+- Category pages rebuilt: 24-per-page "Load more", client-side finish/size/price filters in the URL with `popstate` restore, family-aware filter counts, empty state, and a focus-trapped bottom sheet below 1024px.
+- Product pages: real finish grid (square chips, current finish label), quantity stepper, availability-aware Add / Check availability, honest details table (updates with finish), WhatsApp enquiry link prefilled with code and URL, SEO/canonical/OG tags. Finish picker updates code, price, details, image, WhatsApp link and URL.
+- Search page: fully client-side over an inline compact index (919 products, ~30KB gzipped page), tolerant of `sc 1102` / `SC-1102`, category filter, Load more.
+- Fixed card image bug: images were resolving to intrinsic height inside a grid track (overflowing the 4:3 frame); media frames are now positioned 4:3 boxes with centered, natural-width-capped images.
+- 404, footer and header rebuilt; old "UI inventory" header link removed.
+- Removed all border radius; hover styles gated to fine pointers; dev toolbar disabled so captures are clean.
+- Tests: `tests/e2e/redesign-verify.test.ts` (28 screenshot tests at 360/390/768/1280/1920 incl. no-horizontal-overflow assertions) and `tests/e2e/redesign-interactions.test.ts` (8 tests: nav/menu, filters, price reload, empty state, mobile sheet focus/Escape/apply, search codes, finish picker). All pass.
+- Checks: `pnpm typecheck`, `pnpm lint`, `pnpm check` (0 errors), `pnpm test` (28/28), `pnpm build`, full Playwright suite (54 tests). Impeccable detect: only the known Instrument Sans "overused font" warnings.
+- Known gap for Phase 4: Add buttons are rendered but inert until the cart phase.
+
 ### Next
 - Phase 4 — Cart and WhatsApp checkout: cart bottom sheet/drawer, sticky bottom cart bar, checkout form, order saving, idempotency, price-change confirmation, confirmation page, WhatsApp handoff, order page with OG preview.
 - Requires Cloudflare account + `STORE_WHATSAPP` for staging URL.

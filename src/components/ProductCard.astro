@@ -1,163 +1,81 @@
 ---
-interface Props {
-  product: {
-    code: string;
-    slug: string;
-    title: string;
-    categoryName: string;
-    finishLabel: string | null;
-    finishCode: string | null;
-    sizeLabel: string | null;
-    priceText: string;
-    available: boolean;
-    imageUrl: string | null;
-    imageWidth: number | null;
-    imageHeight: number | null;
-    imageKind: string | null;
-    isLowRes: boolean;
-    alt: string;
-  };
+import { displayName } from '../lib/catalogue/helpers';
+import { resolveFinish } from '../lib/catalogue/finishes';
+
+interface Product {
+  code: string;
+  slug: string;
+  title: string;
+  categoryName: string;
+  finishLabel: string | null;
+  finishCode: string | null;
+  sizeLabel: string | null;
+  priceText: string;
+  available: boolean;
+  imageUrl: string | null;
+  imageWidth: number | null;
+  imageHeight: number | null;
+  imageKind: string | null;
+  isLowRes: boolean;
+  alt: string;
 }
 
-const { product } = Astro.props;
+interface Props {
+  product: Product;
+  [key: string]: unknown;
+}
 
-const isLowRes = product.isLowRes;
-const hero = product.imageKind === 'hero';
+const { product, ...rest } = Astro.props;
+
+const name = displayName(product.title, product.code, product.finishLabel, product.sizeLabel);
+const isHero = product.imageKind === 'hero';
+const naturalWidth = product.imageWidth ?? 800;
+const detail = [product.finishLabel, product.sizeLabel].filter(Boolean).join(' · ');
+const finish = resolveFinish(product.finishCode, product.finishLabel);
 ---
 
-<article class:list={[
-  'product-card',
-  { 'product-card--unavailable': !product.available },
-  { 'product-card--low-res': isLowRes },
-]}>
-  <div class:list={[
-    'product-card__media',
-    { 'product-card__media--hero': hero,
-      'product-card__media--cutout': product.imageKind === 'cutout' },
-  ]}>
-    {product.imageUrl ? (
-      <img
-        src={product.imageUrl}
-        alt={product.alt}
-        width={product.imageWidth ?? 640}
-        height={product.imageHeight ?? 480}
-        loading={hero ? 'eager' : 'lazy'}
-        decoding={hero ? 'sync' : 'async'}
-        fetchpriority={hero ? 'high' : 'auto'}
-      />
-    ) : (
-      <div class="product-card__media--placeholder" aria-label="No image available">
-        <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="64" height="64">
-          <rect x="3" y="3" width="18" height="18"/>
-          <circle cx="12" cy="13" r="3"/>
-        </svg>
-      </div>
-    )}
-  </div>
-  <div class="product-card__body">
-    <span class="product-card__meta">{product.categoryName} · {product.code}</span>
-    <h3 class="product-card__title">{product.title}</h3>
-    <p class="product-card__finish">
-      {product.finishCode && (
-        <span class="swatch" data-swatch={product.finishCode} aria-hidden="true"></span>
-      )}
-      {product.finishLabel || 'Finish not specified'}
-      {product.sizeLabel ? ` · ${product.sizeLabel}` : ''}
-    </p>
-    <div class="product-card__footer">
-      <p class="product-card__price price">{product.priceText}</p>
-      {product.available ? (
-        <button class="button" type="button">Add</button>
+<article class="product-card" {...rest}>
+  <a class="product-card__link" href={`/p/${product.slug}`} aria-label={product.title}>
+    <div class:list={['product-card__media', { 'product-card__media--cover': isHero }]}>
+      {product.imageUrl ? (
+        <img
+          src={product.imageUrl}
+          alt=""
+          width={naturalWidth}
+          height={product.imageHeight ?? 600}
+          loading="lazy"
+          decoding="async"
+          class:list={[{ 'product-card__img--natural': !isHero }]}
+          style={isHero ? undefined : `--img-max: ${naturalWidth}px`}
+        />
       ) : (
-        <button class="button button--quiet" type="button">Check availability</button>
+        <svg class="product-card__placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
       )}
     </div>
+
+    <div class="product-card__body">
+      <p class="product-card__meta">{product.categoryName}</p>
+      <h3 class="product-card__title">{name}</h3>
+      <p class="product-card__detail">
+        {finish.key !== 'unspecified'
+          ? <span class="swatch" data-swatch={finish.key} aria-hidden="true"></span>
+          : <span class="swatch" aria-hidden="true"></span>}
+        <span>{detail || 'Finish not specified'}</span>
+      </p>
+    </div>
+  </a>
+
+  <div class="product-card__foot">
+    <p class="product-card__price price">{product.priceText}</p>
+    {product.available ? (
+      <button class="button button--quiet product-card__action" type="button">Add</button>
+    ) : (
+      <a class="button button--quiet product-card__action" href={`/p/${product.slug}`}>Check</a>
+    )}
   </div>
 </article>
 
-<style>
-  .product-card {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    background: var(--color-surface);
-    border-radius: var(--radius);
-  }
-  .product-card__media {
-    display: grid;
-    place-items: center;
-    min-height: 13rem;
-    padding: var(--space-4);
-    overflow: hidden;
-    background: var(--color-subtle);
-  }
-  .product-card__media img {
-    display: block;
-    max-width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .product-card__media--cutout img {
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 11rem;
-    object-fit: contain;
-  }
-  .product-card__media--placeholder {
-    display: grid;
-    place-items: center;
-    min-height: 13rem;
-    padding: var(--space-4);
-    background: var(--color-subtle);
-    color: var(--color-muted);
-  }
-  .placeholder-icon { color: var(--color-muted); width: 4rem; height: 4rem; display: block; margin: 0 auto; }
-  .product-card__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: var(--space-4);
-  }
-  .product-card__meta {
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .product-card__title {
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-sm);
-    line-height: 1.35;
-  }
-  .product-card__finish {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-3);
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-  }
-  .product-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-top: auto;
-    padding-top: var(--space-5);
-  }
-  .product-card__price {
-    margin: 0;
-    font-size: var(--text-md);
-    font-weight: 700;
-  }
-  .product-card--unavailable { background: #fcfbf9; }
-  .product-card--unavailable .product-card__media { filter: saturate(0.55); }
-  .product-card--low-res .product-card__media { filter: saturate(0.55); }
 
-  @media (prefers-reduced-motion: reduce) {
-    .product-card { transition-duration: 0.01ms !important; }
-  }
-</style>

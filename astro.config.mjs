@@ -10,6 +10,7 @@ export default defineConfig({
   site: env.PUBLIC_SITE_URL || 'http://localhost:4321',
   output: 'server',
   session: false,
+  devToolbar: { enabled: false },
   adapter: cloudflare({
     imageService: 'passthrough',
   }),

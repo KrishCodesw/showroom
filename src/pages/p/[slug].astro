@@ -3,7 +3,7 @@ export const prerender = true;
 import Base from '../../layouts/Base.astro';
 import { publicConfig } from '../../lib/config';
 import FinishSwatches from '../../components/FinishSwatches.astro';
-import { groupByFinishFamily, baseCode, findBySlug } from '../../lib/catalogue/helpers';
+import { groupByFinishFamily, baseCode, findBySlug, displayName } from '../../lib/catalogue/helpers';
 import { formatPaise } from '../../lib/money';
 import catalogueData from '../../data/catalogue/catalogue.json';
 import finishMapping from '../../data/catalogue/finishes.json';
@@ -16,7 +16,6 @@ export function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-
 const { products: allProducts } = catalogueData;
 
 const product = findBySlug(allProducts, slug);
@@ -28,283 +27,423 @@ const byFamily = groupByFinishFamily(allProducts);
 const familyBase = baseCode(product.code);
 const family = byFamily.get(familyBase);
 
+type FamilyProduct = {
+  code: string;
+  slug: string;
+  title: string;
+  finishLabel: string | null;
+  finishCode: string | null;
+  sizeLabel: string | null;
+  finishSwatchColor: string;
+  isSwatchUnknown: boolean;
+  effectivePricePaise: number | null;
+  priceText: string;
+  imageUrl: string | null;
+  imageWidth: number | null;
+  imageHeight: number | null;
+  imageKind: string | null;
+  isLowRes: boolean;
+  alt: string;
+  available: boolean;
+};
+
 let familyData: {
   baseCode: string;
-  products: Array<{
-    code: string;
-    slug: string;
-    title: string;
-    finishLabel: string | null;
-    finishCode: string | null;
-    finishSwatchColor: string;
-    isSwatchUnknown: boolean;
-    effectivePricePaise: number | null;
-    priceText: string;
-    imageUrl: string | null;
-    imageWidth: number | null;
-    imageHeight: number | null;
-    imageKind: string | null;
-    isLowRes: boolean;
-    alt: string;
-    available: boolean;
-  }>;
+  products: FamilyProduct[];
   current: { code: string; slug: string };
 } | null = null;
 
-if (family) {
-  type Swatches = Record<string, string>;
-  type FinishEntry = { label: string; swatch: string; aliases: string[] };
-  type Finishes = Record<string, FinishEntry>;
+if (family && family.length > 1) {
   const finishMap = finishMapping as {
     neutralSwatch: string;
-    swatches: Swatches;
-    finishes: Finishes;
+    swatches: Record<string, string>;
+    finishes: Record<string, { label: string; swatch: string; aliases: string[] }>;
   };
-  const swatches = finishMap.swatches;
-  const neutral = swatches[finishMap.neutralSwatch] ?? '#d8d2c7';
-
-  function swatchColorFor(finishCode: string | null): { color: string; unknown: boolean } {
-    if (!finishCode) return { color: neutral, unknown: true };
-    const entry = finishMap.finishes[finishCode];
-    if (!entry) return { color: neutral, unknown: true };
-    return { color: swatches[entry.swatch] ?? neutral, unknown: false };
-  }
+  const neutral = finishMap.swatches[finishMap.neutralSwatch] ?? '#d8d2c7';
 
   familyData = {
     baseCode: familyBase,
-    products: family.map((p) => {
-      const { color, unknown } = swatchColorFor(p.finishCode);
+    products: family.map((item) => {
+      const entry = item.finishCode ? finishMap.finishes[item.finishCode] : undefined;
       return {
-        code: p.code,
-        slug: p.slug,
-        title: p.title,
-        finishLabel: p.finishLabel,
-        finishCode: p.finishCode,
-        finishSwatchColor: color,
-        isSwatchUnknown: unknown,
-        effectivePricePaise: p.effectivePricePaise,
-        priceText: p.priceText,
-        imageUrl: p.imageUrl,
-        imageWidth: p.imageWidth,
-        imageHeight: p.imageHeight,
-        imageKind: p.imageKind,
-        isLowRes: p.isLowRes,
-        alt: p.alt,
-        available: p.available,
+        code: item.code,
+        slug: item.slug,
+        title: item.title,
+        finishLabel: item.finishLabel,
+        finishCode: item.finishCode,
+        sizeLabel: item.sizeLabel,
+        finishSwatchColor: entry ? (finishMap.swatches[entry.swatch] ?? neutral) : neutral,
+        isSwatchUnknown: !entry,
+        effectivePricePaise: item.effectivePricePaise,
+        priceText: item.priceText,
+        imageUrl: item.imageUrl,
+        imageWidth: item.imageWidth,
+        imageHeight: item.imageHeight,
+        imageKind: item.imageKind,
+        isLowRes: item.isLowRes,
+        alt: item.alt,
+        available: item.available,
       };
     }),
     current: { code: product.code, slug: product.slug },
   };
 }
+
+const name = displayName(product.title, product.code, product.finishLabel, product.sizeLabel);
+const isHero = product.imageKind === 'hero';
+const naturalWidth = product.imageWidth ?? 800;
+const hasDiscount =
+  product.mrpPaise !== null &&
+  product.sellingPricePaise !== null &&
+  product.sellingPricePaise < product.mrpPaise;
+
+const productUrl = `${publicConfig.siteUrl}/p/${product.slug}`;
+const whatsappMessage = `Hi ${publicConfig.storeName}, I would like to check availability for ${product.code}${product.finishLabel ? ` (${product.finishLabel})` : ''}. ${productUrl}`;
+const whatsappHref = `https://wa.me/${publicConfig.storeWhatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
+
+const details: { label: string; value: string; field?: string }[] = [
+  { label: 'Category', value: product.categoryName },
+  { label: 'Product code', value: product.code, field: 'code' },
+  { label: 'Finish', value: product.finishLabel ?? product.finishCode ?? 'Not specified', field: 'finish' },
+  ...(product.sizeLabel ? [{ label: 'Size', value: product.sizeLabel, field: 'size' }] : []),
+];
 ---
 
 <Base
-  title={product.title}
-  description={`${product.title} — ${product.code}. ${product.categoryName}, ${product.finishLabel || 'finish not specified'}, ${product.sizeLabel || ''}. ${product.effectivePricePaise !== null ? formatPaise(product.effectivePricePaise) : 'Price on request'}.`}
+  title={`${name} — ${product.code} | ${publicConfig.storeName}`}
+  description={`${name}. ${product.categoryName}, ${product.finishLabel ?? 'finish not specified'}${product.sizeLabel ? `, ${product.sizeLabel}` : ''}. ${product.effectivePricePaise !== null ? formatPaise(product.effectivePricePaise) : 'Price on request'}.`}
+  currentCategory={product.categorySlug}
 >
-  <nav class="product-page__nav" aria-label="Breadcrumbs">
-    <ol class="breadcrumb">
-      <li><a href="/">{publicConfig.storeName}</a></li>
-      <li><a href={`/c/${product.categorySlug}`}>{product.categoryName}</a></li>
-      <li>{product.title}</li>
-    </ol>
-  </nav>
+  <div class="shell page">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="/">{publicConfig.storeName}</a></li>
+        <li><a href={`/c/${product.categorySlug}`}>{product.categoryName}</a></li>
+        <li aria-current="page">{product.code}</li>
+      </ol>
+    </nav>
 
-  <div class="product-page__content">
-    <div class="product-page__gallery">
-      {product.imageUrl ? (
-        <img
-          id="product-main-image"
-          src={product.imageUrl}
-          alt={product.alt}
-          width={product.imageWidth ?? 800}
-          height={product.imageHeight ?? 600}
-          loading="eager"
-          decoding="sync"
-          fetchpriority="high"
-        />
-      ) : (
-        <div class="product-page__gallery--placeholder" aria-label="No image available">
-          <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="96" height="96">
-            <rect x="3" y="3" width="18" height="18"/>
-            <circle cx="12" cy="13" r="3"/>
-          </svg>
-        </div>
-      )}
-      <p class="product-page__image-kind">
-        {product.imageKind === 'hero' ? 'Hero photo' : product.imageKind === 'cutout' ? 'Product cutout' : 'No image'}
-        {product.isLowRes ? ' · shown at natural size (low-res source)' : ''}
-      </p>
-    </div>
+    <div class="product">
+      <div class="product__gallery">
+        <figure class="product__figure">
+          <div class:list={['product__frame', { 'product__frame--cover': isHero }]}>
+            {product.imageUrl ? (
+              <img
+                id="product-image"
+                src={product.imageUrl}
+                alt={product.alt}
+                width={naturalWidth}
+                height={product.imageHeight ?? 800}
+                loading="eager"
+                decoding="sync"
+                fetchpriority="high"
+                style={isHero ? undefined : `--img-max: ${naturalWidth}px`}
+              />
+            ) : (
+              <svg class="product__placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            )}
+          </div>
+          <figcaption class="product__caption">
+            <span>{isHero ? 'Product photograph' : product.imageUrl ? 'Product image' : 'No image available'}</span>
+            {product.isLowRes && <span>Low-resolution source, shown at natural size</span>}
+          </figcaption>
+        </figure>
+      </div>
 
-    <div class="product-page__details">
-      <h1>{product.title}</h1>
-      <p class="product-page__meta">{product.categoryName} · {product.code}</p>
-
-      {familyData ? (
-        <FinishSwatches family={familyData} />
-      ) : (
-        <p class="product-page__finish">
-          {product.finishCode && <span class="swatch" data-swatch={product.finishCode} aria-hidden="true"></span>}
-          {product.finishLabel || 'Finish not specified'}
-          {product.sizeLabel ? ` · ${product.sizeLabel}` : ''}
+      <div class="product__details">
+        <p class="eyebrow">{product.categoryName}</p>
+        <h1>{name}</h1>
+        <p class="product__code">
+          <span id="product-code">{product.code}</span>
         </p>
-      )}
 
-      <div class="product-page__price-block">
-        <p class="product-page__price">{formatPaise(product.effectivePricePaise ?? 0)}</p>
-        {product.mrpPaise !== null && product.sellingPricePaise !== null && product.sellingPricePaise < product.mrpPaise ? (
-          <p class="product-page__mrp">{formatPaise(product.mrpPaise)}</p>
-        ) : null}
-      </div>
+        <div class="product__price-row">
+          <p class="product__price price" id="product-price">
+            {formatPaise(product.effectivePricePaise ?? 0)}
+          </p>
+          {hasDiscount && (
+            <p class="product__mrp">
+              MRP <s class="price">{formatPaise(product.mrpPaise ?? 0)}</s>
+            </p>
+          )}
+        </div>
 
-      <div class="product-page__actions">
-        {product.available ? (
-          <>
-            <button class="button" id="add-to-cart" type="button" data-variant-id={String(product.variantId)}>Add to cart</button>
-          </>
+        {familyData ? (
+          <FinishSwatches family={familyData} />
         ) : (
-          <button class="button button--quiet" type="button">Check availability</button>
+          <dl class="product__specs product__specs--inline">
+            <div>
+              <dt>Finish</dt>
+              <dd>{product.finishLabel ?? product.finishCode ?? 'Not specified'}</dd>
+            </div>
+            {product.sizeLabel && (
+              <div>
+                <dt>Size</dt>
+                <dd>{product.sizeLabel}</dd>
+              </div>
+            )}
+          </dl>
         )}
-      </div>
 
-      <p class="product-page__note">
-        No online payment. We’ll message you on WhatsApp to confirm availability and price before you pay.
-      </p>
+        <div class="product__buy">
+          <div class="product__qty">
+            <label for="qty" class="product__qty-label">Quantity</label>
+            <div class="stepper">
+              <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+              <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Quantity" />
+              <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div class="product__actions">
+            <button class="button button--block" id="add-to-cart" type="button" data-variant-id={String(product.variantId)} hidden={!product.available}>
+              Add to cart
+            </button>
+            <a class="button button--quiet button--block" id="check-availability" href={whatsappHref} rel="noopener" hidden={product.available}>
+              Check availability
+            </a>
+          </div>
+        </div>
+
+        <a
+          class="product__whatsapp"
+          id="whatsapp-link"
+          href={whatsappHref}
+          rel="noopener"
+          data-whatsapp={publicConfig.storeWhatsapp}
+          data-store={publicConfig.storeName}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M4 20l1.2-3.6A8 8 0 1112 20a8 8 0 01-3.9-1L4 20z" stroke-linejoin="round" />
+          </svg>
+          <span>Ask about this item on WhatsApp</span>
+        </a>
+
+        <p class="product__note">
+          No online payment. Send us the item code on WhatsApp and we will confirm availability
+          and the final price before you pay. Reply hours: {publicConfig.storeReplyHours}.
+        </p>
+
+        <dl class="product__specs">
+          {details.map((item) => (
+            <div>
+              <dt>{item.label}</dt>
+              <dd data-detail={item.field}>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   </div>
 </Base>
 
 <style>
-  .product-page__nav { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); }
-  .breadcrumb {
-    display: flex;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-  .breadcrumb li { display: inline; }
-  .breadcrumb a { color: var(--color-action); text-decoration: none; }
-  .breadcrumb a:hover { text-decoration: underline; }
-
-  .product-page__content { display: grid; gap: var(--space-8); }
-  @media (min-width: 900px) {
-    .product-page__content { grid-template-columns: 1fr 1fr; gap: var(--space-10); }
-  }
-
-  .product-page__gallery {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  #product-main-image {
-    width: 100%;
-    height: auto;
-    max-height: 60vh;
-    object-fit: contain;
-    background: var(--color-subtle);
-    border-radius: var(--radius);
-    display: block;
-  }
-  .product-page__gallery--placeholder {
-    width: 100%;
-    height: 40vh;
-    min-height: 30rem;
+  .product {
     display: grid;
-    place-items: center;
+    gap: var(--space-8);
+    margin-top: var(--space-6);
+  }
+
+  .product__gallery { min-width: 0; }
+
+  .product__figure { margin: 0; }
+
+  .product__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
     background: var(--color-subtle);
-    border-radius: var(--radius);
-    color: var(--color-muted);
-  }
-  .placeholder-icon { color: var(--color-muted); width: 6rem; height: 6rem; display: block; margin: 0 auto; }
-  .product-page__image-kind {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-    margin: 0;
+    border: 1px solid var(--color-line);
+    overflow: hidden;
   }
 
-  .product-page__details h1 {
+  .product__frame img {
+    position: absolute;
+    inset: var(--space-6);
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: min(calc(100% - 2 * var(--space-6)), var(--img-max, 100%));
+    max-height: calc(100% - 2 * var(--space-6));
+    object-fit: contain;
+  }
+
+  .product__frame--cover img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  .product__placeholder {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 4rem;
+    height: 4rem;
+    color: var(--color-line-strong);
+  }
+
+  .product__caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--color-faint);
+  }
+
+  .product__details { min-width: 0; }
+
+  .product__details h1 {
+    margin-top: var(--space-3);
     font-size: var(--text-lg);
-    letter-spacing: -0.03em;
-    margin: 0 0 var(--space-4);
-    line-height: 1.35;
-    max-width: 44ch;
-  }
-  .product-page__meta {
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin: 0 0 var(--space-6);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    max-width: 24ch;
   }
 
-  .product-page__price-block { margin: var(--space-6) 0; }
-  .product-page__price {
-    margin: 0;
-    font-size: var(--text-xl);
+  .product__code {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .product__price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-block: var(--space-6) var(--space-8);
+  }
+
+  .product__price {
+    font-size: var(--text-lg);
     font-weight: 700;
     letter-spacing: -0.02em;
-  }
-  .product-page__mrp {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-    text-decoration: line-through;
+    line-height: 1;
   }
 
-  .product-page__actions {
+  .product__mrp { font-size: var(--text-sm); color: var(--color-muted); }
+  .product__mrp s { text-decoration-thickness: 1px; }
+
+  .product__buy {
+    display: grid;
+    gap: var(--space-4);
     margin-top: var(--space-8);
-    display: flex;
-    gap: var(--space-3);
-    flex-wrap: wrap;
   }
-  .product-page__actions .button { min-width: 12rem; }
 
-  .product-page__note {
-    margin-top: var(--space-6);
-    font-size: var(--text-sm);
+  .product__qty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .product__qty-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--color-muted);
   }
 
-  @media (max-width: 600px) {
-    #product-main-image { max-height: 50vh; }
-    .product-page__gallery--placeholder { min-height: 24rem; height: 30vh; }
-    .product-page__details h1 { font-size: var(--text-md); }
-    .product-page__price { font-size: var(--text-lg); }
+  .product__actions { display: grid; }
+
+  .product__whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+
+  .product__whatsapp svg { width: 1.125rem; height: 1.125rem; flex: 0 0 auto; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .product__whatsapp:hover { color: var(--color-accent); }
+  }
+
+  .product__note {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    max-width: 48ch;
+  }
+
+  .product__specs {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .product__specs > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+  }
+
+  .product__specs dt { color: var(--color-muted); }
+  .product__specs dd { margin: 0; text-align: right; }
+
+  .product__specs--inline { margin-top: var(--space-6); }
+
+  @media (min-width: 60rem) {
+    .product {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-16);
+      align-items: start;
+      margin-top: var(--space-8);
+    }
+
+    .product__gallery { position: sticky; top: var(--space-6); }
+
+    .product__details { padding-top: var(--space-5); }
+
+    .product__buy { grid-template-columns: auto 1fr; align-items: end; gap: var(--space-5); }
+
+    .product__qty { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
   }
 </style>
 
 <script>
-  const variantId = document.getElementById('add-to-cart')?.dataset.variantId;
-  const priceEl = document.querySelector('.product-page__price');
-  const addBtn = document.getElementById('add-to-cart');
+  const qtyInput = document.getElementById('qty') as HTMLInputElement | null;
+  const minus = document.getElementById('qty-minus');
+  const plus = document.getElementById('qty-plus');
 
-  async function revalidateAvailability() {
-    if (!variantId) return;
-    try {
-      const res = await fetch(`/api/catalogue/availability?variantIds=${variantId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const variant = data.variants?.[0];
-      if (!variant || !variant.found) return;
-
-      if (priceEl && variant.effectivePricePaise !== null) {
-        priceEl.textContent = formatPaiseClient(variant.effectivePricePaise);
-      }
-      if (addBtn && variant.available === false) {
-        addBtn.textContent = 'Check availability';
-        addBtn.className = 'button button--quiet';
-      }
-    } catch (error) {
-      console.error('Availability revalidation failed:', error);
-    }
+  function clampQty(value: number): number {
+    if (!Number.isFinite(value)) return 1;
+    return Math.min(99, Math.max(1, Math.trunc(value)));
   }
 
+  minus?.addEventListener('click', () => {
+    if (qtyInput) qtyInput.value = String(clampQty(Number(qtyInput.value) - 1));
+  });
+  plus?.addEventListener('click', () => {
+    if (qtyInput) qtyInput.value = String(clampQty(Number(qtyInput.value) + 1));
+  });
+  qtyInput?.addEventListener('change', () => {
+    qtyInput.value = String(clampQty(Number(qtyInput.value)));
+  });
+
   function formatPaiseClient(paise: number): string {
-    const negative = paise < 0;
     const abs = Math.abs(Math.trunc(paise));
     const rupees = Math.floor(abs / 100);
     const remainder = abs % 100;
@@ -318,54 +457,108 @@ if (family) {
       grouped = `${rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${lastThree}`;
     }
     const fraction = remainder === 0 ? '' : `.${String(remainder).padStart(2, '0')}`;
-    return `${negative ? '-' : ''}₹${grouped}${fraction}`;
+    return `₹${grouped}${fraction}`;
   }
 
-  setTimeout(revalidateAvailability, 100);
+  function buildWhatsappHref(code: string, finish: string): string {
+    const link = document.getElementById('whatsapp-link') as HTMLAnchorElement | null;
+    if (!link) return '';
+    const number = link.dataset.whatsapp ?? '';
+    const store = link.dataset.store ?? '';
+    const message = `Hi ${store}, I would like to check availability for ${code}${finish ? ` (${finish})` : ''}. ${window.location.href}`;
+    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  }
 
   document.addEventListener('finish-selected', (event) => {
-    const customEvent = event as CustomEvent<{
+    const detail = (event as CustomEvent<{
       slug?: string;
       code?: string;
       finish?: string;
+      size?: string;
       price?: string;
       image?: string;
       imageWidth?: number;
       imageHeight?: number;
-      imageKind?: string;
-      isLowRes?: boolean;
       alt?: string;
       available?: boolean;
-      variantId?: string;
-    }>;
-    const { detail } = customEvent;
+    }>).detail;
+
     if (!detail) return;
 
-    const imageEl = document.getElementById('product-main-image');
-    if (imageEl && detail.image) {
-      const img = imageEl as HTMLImageElement;
-      img.src = detail.image;
-      img.alt = detail.alt || '';
-      img.width = detail.imageWidth ?? 800;
-      img.height = detail.imageHeight ?? 600;
-    }
-
-    const priceEl = document.querySelector('.product-page__price');
-    if (priceEl && detail.price) priceEl.textContent = detail.price;
-
-    const codeEl = document.querySelector('.breadcrumb li:last-child');
-    if (codeEl && detail.code) codeEl.textContent = detail.code;
-
-    const addBtn = document.getElementById('add-to-cart');
-    if (addBtn) {
-      if (detail.available) {
-        addBtn.textContent = 'Add to cart';
-        addBtn.className = 'button';
-        addBtn.dataset.variantId = detail.variantId ?? '';
+    const image = document.getElementById('product-image') as HTMLImageElement | null;
+    if (image) {
+      if (detail.image) {
+        const next = new Image();
+        next.onload = () => {
+          image.src = detail.image as string;
+          if (detail.alt) image.alt = detail.alt;
+          if (detail.imageWidth) image.width = detail.imageWidth;
+          if (detail.imageHeight) image.height = detail.imageHeight;
+          if (detail.imageWidth) image.style.setProperty('--img-max', `${detail.imageWidth}px`);
+        };
+        next.src = detail.image;
       } else {
-        addBtn.textContent = 'Check availability';
-        addBtn.className = 'button button--quiet';
+        image.hidden = true;
       }
     }
+
+    const price = document.getElementById('product-price');
+    if (price && detail.price) price.textContent = detail.price;
+
+    const code = document.getElementById('product-code');
+    if (code && detail.code) code.textContent = detail.code;
+
+    const finishDetail = document.querySelector<HTMLElement>('[data-detail="finish"]');
+    if (finishDetail && detail.finish) finishDetail.textContent = detail.finish;
+    const codeDetail = document.querySelector<HTMLElement>('[data-detail="code"]');
+    if (codeDetail && detail.code) codeDetail.textContent = detail.code;
+    const sizeDetail = document.querySelector<HTMLElement>('[data-detail="size"]');
+    if (sizeDetail && detail.size) sizeDetail.textContent = detail.size;
+
+    const mrp = document.querySelector<HTMLElement>('.product__mrp');
+    if (mrp) mrp.hidden = true;
+
+    const whatsapp = document.getElementById('whatsapp-link') as HTMLAnchorElement | null;
+    const checkAvailability = document.getElementById('check-availability') as HTMLAnchorElement | null;
+    if (whatsapp && detail.code) {
+      whatsapp.href = buildWhatsappHref(detail.code, detail.finish ?? '');
+      if (checkAvailability) checkAvailability.href = whatsapp.href;
+    }
+
+    const addButton = document.getElementById('add-to-cart');
+    if (addButton) {
+      const unavailable = detail.available === false;
+      addButton.toggleAttribute('hidden', unavailable);
+      checkAvailability?.toggleAttribute('hidden', !unavailable);
+    }
   });
+
+  async function revalidateAvailability(): Promise<void> {
+    const addButton = document.getElementById('add-to-cart') as HTMLButtonElement | null;
+    const checkAvailability = document.getElementById('check-availability') as HTMLAnchorElement | null;
+    const variantId = addButton?.dataset.variantId;
+    if (!variantId) return;
+
+    try {
+      const response = await fetch(`/api/catalogue/availability?variantIds=${variantId}`);
+      if (!response.ok) return;
+      const data = await response.json();
+      const variant = data.variants?.[0];
+      if (!variant || !variant.found) return;
+
+      const price = document.getElementById('product-price');
+      if (price && typeof variant.effectivePricePaise === 'number') {
+        price.textContent = formatPaiseClient(variant.effectivePricePaise);
+      }
+
+      if (variant.available === false) {
+        addButton.hidden = true;
+        checkAvailability?.removeAttribute('hidden');
+      }
+    } catch {
+      // Offline or blocked: the server-rendered price and availability stay on screen.
+    }
+  }
+
+  window.setTimeout(revalidateAvailability, 150);
 </script>

@@ -2,142 +2,337 @@
 export const prerender = true;
 import Base from '../layouts/Base.astro';
 import { publicConfig } from '../lib/config';
-import { groupByFinishFamily } from '../lib/catalogue/helpers';
+import { baseCode, displayName } from '../lib/catalogue/helpers';
 import ProductCard from '../components/ProductCard.astro';
-
 import catalogueData from '../data/catalogue/catalogue.json';
 
 type CatProduct = (typeof catalogueData.products)[number];
-const { categories, byCategory } = catalogueData as {
+
+const { categories, byCategory, products } = catalogueData as {
   categories: { slug: string; name: string; productCount: number }[];
   byCategory: Record<string, CatProduct[]>;
   products: CatProduct[];
 };
 
-// Featured products: up to 4 from each of the first 3 categories (for a warm showroom feel).
+/** Prefer real photography and larger files when picking a representative. */
+function imageScore(product: CatProduct): number {
+  const kind = product.imageKind === 'hero' ? 0 : 1;
+  const area = (product.imageWidth ?? 0) * (product.imageHeight ?? 0);
+  return kind * 1_000_000_000 - area;
+}
+
+const heroProduct =
+  products.find((product) => product.slug === 'scuba-sc-1156-blm') ??
+  products.find((product) => product.imageKind === 'hero') ??
+  products[0]!;
+
+// One representative per finish family, spread across categories.
 const featured: CatProduct[] = [];
-for (const category of categories.slice(0, 3)) {
-  const products = byCategory[category.slug] ?? [];
-  for (const product of products.slice(0, 4)) {
-    if (!featured.some((item) => item.code === product.code)) {
-      featured.push(product);
-    }
+const seenBases = new Set<string>();
+
+function addRepresentative(product: CatProduct): boolean {
+  const key = baseCode(product.code);
+  if (seenBases.has(key)) return false;
+  seenBases.add(key);
+  featured.push(product);
+  return true;
+}
+
+const ranked = new Map<string, CatProduct[]>();
+for (const category of categories) {
+  ranked.set(category.slug, [...(byCategory[category.slug] ?? [])].sort((a, b) => imageScore(a) - imageScore(b)));
+}
+
+for (const category of categories) {
+  for (const product of ranked.get(category.slug) ?? []) {
+    if (addRepresentative(product)) break;
   }
 }
 
-// Group featured by finish family so the card shows one representative per family.
-const byFamily = groupByFinishFamily(featured);
-const familyReps: CatProduct[] = [];
-for (const [, family] of byFamily) {
-  familyReps.push(family[0]! as CatProduct);
+for (const category of categories) {
+  if (featured.length >= 8) break;
+  for (const product of ranked.get(category.slug) ?? []) {
+    if (featured.length >= 8) break;
+    addRepresentative(product);
+  }
 }
+
+const heroName = displayName(
+  heroProduct.title,
+  heroProduct.code,
+  heroProduct.finishLabel,
+  heroProduct.sizeLabel,
+);
+
+const total = products.length;
 ---
 
-<Base title={publicConfig.storeName} description="Bathroom and kitchen fittings — basins, toilets, faucets, showers, kitchen and drains.">
-  <section class="home__hero" aria-labelledby="home-title">
-    <div class="home__hero__content">
-      <h1 id="home-title">{publicConfig.storeName}</h1>
-      <p class="home__hero__lede">
-        Bathroom and kitchen fittings for the considered home. Real photography,
-        clear prices, no invented discounts.
-      </p>
-      <a class="button" href="/c/basins">Shop Basins</a>
-      <a class="button button--quiet" href="/styleguide">UI inventory</a>
+<Base
+  title={`${publicConfig.storeName} — bathroom and kitchen fittings`}
+  description="Basins, toilets, faucets, showers, kitchen fittings and drains. Real photographs, clear prices, and orders confirmed on WhatsApp."
+>
+  <section class="hero">
+    <div class="shell hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Bathroom &amp; kitchen fittings</p>
+        <h1>Bathroom and kitchen fittings.</h1>
+        <p class="hero__lede">
+          Basins, toilets, faucets, showers, kitchen fittings and drains. {total} items,
+          photographed and priced, with every finish and size listed.
+        </p>
+        <div class="hero__actions">
+          <a class="button" href="#categories">Browse categories</a>
+          <a class="button button--quiet" href="/search">Search a code</a>
+        </div>
+      </div>
+
+      <figure class="hero__media">
+        <a class="hero__frame" href={`/p/${heroProduct.slug}`}>
+          <img
+            src={heroProduct.imageUrl ?? ''}
+            alt={heroProduct.alt}
+            width={heroProduct.imageWidth ?? 800}
+            height={heroProduct.imageHeight ?? 1000}
+            fetchpriority="high"
+            decoding="sync"
+          />
+        </a>
+        <figcaption class="hero__caption">
+          <span>{heroName}</span>
+          <span class="hero__price price">{heroProduct.priceText}</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="home__categories" aria-labelledby="categories-title">
-    <h2 id="categories-title" class="visually-hidden">Shop by category</h2>
-    <nav class="category-nav" aria-label="Shop by category">
-      {categories.map((category) => {
-        const count = byCategory[category.slug]?.length ?? 0;
-        return (
-          <a
-            class="category-nav__item"
-            href={`/c/${category.slug}`}
-            aria-label={`${category.name}, ${count} products`}
-          >
-            <span class="category-nav__label">{category.name}</span>
-            <span class="category-nav__count">{count}</span>
-          </a>
-        );
-      })}
-    </nav>
+  <section class="section" id="categories" aria-labelledby="categories-title">
+    <div class="shell">
+      <div class="section-head">
+        <h2 id="categories-title">Shop by category</h2>
+        <a class="section-head__link" href="/search">Search all</a>
+      </div>
+
+      <ul class="cat-index">
+        {categories.map((category) => (
+          <li>
+            <a href={`/c/${category.slug}`}>
+              <span class="cat-index__name">{category.name}</span>
+              <span class="cat-index__count">{category.productCount}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
-  <section class="home__featured" aria-labelledby="featured-title">
-    <h2 id="featured-title">Featured</h2>
-    <div class="product-grid">
-      {familyReps.map((product) => (
-        <ProductCard product={product} />
-      ))}
+  <section class="section" aria-labelledby="featured-title">
+    <div class="shell">
+      <div class="section-head">
+        <h2 id="featured-title">Featured fittings</h2>
+        <a class="section-head__link" href="/search">Search the catalogue</a>
+      </div>
+
+      <div class="product-grid">
+        {featured.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--last" aria-labelledby="ordering-title">
+    <div class="shell">
+      <div class="section-head">
+        <h2 id="ordering-title">How ordering works</h2>
+      </div>
+
+      <ol class="steps">
+        <li class="steps__item">
+          <span class="steps__index">01</span>
+          <h3>Choose the finish and size</h3>
+          <p>Each finish is a separate item with its own code and price. Nothing is hidden behind a variant dropdown.</p>
+        </li>
+        <li class="steps__item">
+          <span class="steps__index">02</span>
+          <h3>Send your list on WhatsApp</h3>
+          <p>No payment on this site. Your list goes to our team with the item codes so nothing gets confused.</p>
+        </li>
+        <li class="steps__item">
+          <span class="steps__index">03</span>
+          <h3>Confirm availability, then pay</h3>
+          <p>We check availability and confirm the final price with you. A payment link follows once you approve.</p>
+        </li>
+      </ol>
     </div>
   </section>
 </Base>
 
 <style>
-  .home__hero {
-    padding: var(--space-12) 0 var(--space-10);
+  .hero {
     border-bottom: 1px solid var(--color-line);
+    padding-block: var(--space-10) var(--space-12);
   }
-  .home__hero__content { max-width: 42ch; }
-  .home__hero h1 {
-    font-size: var(--text-xl);
-    line-height: 0.98;
-    letter-spacing: -0.04em;
-    margin: 0 0 var(--space-6);
-  }
-  .home__hero__lede {
-    font-size: var(--text-lg);
-    line-height: 1.4;
-    color: var(--color-muted);
-    margin: 0 0 var(--space-8);
-  }
-  .home__hero .button + .button { margin-left: var(--space-3); }
 
-  .home__categories { padding: var(--space-10) 0; border-bottom: 1px solid var(--color-line); }
-  .category-nav {
+  .hero__inner {
+    display: grid;
+    gap: var(--space-10);
+  }
+
+  .hero__copy { max-width: 34rem; }
+
+  .hero h1 {
+    font-size: var(--text-xl);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    margin-block: var(--space-4) var(--space-5);
+  }
+
+  .hero__lede {
+    font-size: var(--text-md);
+    line-height: 1.55;
+    color: var(--color-muted);
+    max-width: 46ch;
+  }
+
+  .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: var(--space-3);
-  }
-  .category-nav::-webkit-scrollbar { display: none; }
-
-  .home__featured { padding: var(--space-10) 0; }
-  .home__featured h2 {
-    font-size: var(--text-lg);
-    letter-spacing: -0.03em;
-    margin: 0 0 var(--space-6);
+    margin-top: var(--space-8);
   }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+  .hero__media { margin: 0; }
+
+  .hero__frame {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    padding: var(--space-6);
+    background: var(--color-subtle);
+    border: 1px solid var(--color-line);
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    white-space: nowrap;
   }
 
-  @media (max-width: 600px) {
-    .home__hero { padding: var(--space-8) 0 var(--space-6); }
-    .home__hero h1 { font-size: var(--text-lg); }
-    .home__hero__lede { font-size: var(--text-md); }
-    .home__categories, .home__featured { padding: var(--space-8) 0; }
-    .category-nav__item { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); }
+  .hero__frame img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .hero__caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .hero__price { color: var(--color-ink); font-weight: 600; white-space: nowrap; }
+
+  .section { padding-block: var(--space-12); }
+  .section--last { padding-bottom: var(--space-20); }
+
+  .cat-index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    list-style: none;
+    background: var(--color-line);
+    border: 1px solid var(--color-line);
+  }
+
+  .cat-index li { display: flex; }
+
+  .cat-index a {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 5.5rem;
+    padding: var(--space-5);
+    background: var(--color-ground);
+    transition: background-color var(--transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cat-index a:hover { background: var(--color-surface); }
+  }
+
+  .cat-index__name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .cat-index__count {
+    font-size: var(--text-xs);
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps {
+    display: grid;
+    gap: 1px;
+    list-style: none;
+    background: var(--color-line);
+    border: 1px solid var(--color-line);
+  }
+
+  .steps__item {
+    padding: var(--space-6) var(--space-5);
+    background: var(--color-surface);
+  }
+
+  .steps__index {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps__item h3 {
+    font-size: var(--text-md);
+    margin-bottom: var(--space-2);
+  }
+
+  .steps__item p {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    max-width: 32ch;
+  }
+
+  @media (min-width: 40rem) {
+    .cat-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero__frame { aspect-ratio: 16 / 10; }
+  }
+
+  @media (min-width: 64rem) {
+    .hero { padding-block: var(--space-16) var(--space-20); }
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: var(--space-16);
+      align-items: center;
+    }
+    .hero__frame { aspect-ratio: 4 / 5; padding: var(--space-8); }
+    .cat-index { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .cat-index a {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: var(--space-2);
+      min-height: 7rem;
+      padding: var(--space-6) var(--space-5);
+    }
+    .cat-index__name { font-size: var(--text-md); }
+    .section { padding-block: var(--space-16); }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('.category-nav').forEach((nav) => {
-    nav.addEventListener('touchstart', () => {
-      nav.style.touchAction = 'pan-y';
-    });
-  });
-</script>

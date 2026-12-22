@@ -7,66 +7,73 @@ interface Props {
 const { categories, current } = Astro.props;
 ---
 
-<nav class="category-nav" aria-label="Shop by category">
-  {categories.map((category) => {
-    const isActive = current === category.slug;
-    return (
-      <a
-        class:list={['category-nav__item', { 'is-active': isActive }]}
-        href={`/c/${category.slug}`}
-        aria-current={isActive ? 'page' : undefined}
-        aria-label={`${category.name}, ${category.productCount} products`}
-      >
-        <span class="category-nav__label">{category.name}</span>
-        <span class="category-nav__count">{category.productCount}</span>
-      </a>
-    );
-  })}
+<nav class="cat-bar" aria-label="Shop by category">
+  <ul class="cat-bar__list">
+    {categories.map((category) => {
+      const isActive = current === category.slug;
+      return (
+        <li>
+          <a
+            class:list={['cat-bar__link', { 'is-active': isActive }]}
+            href={`/c/${category.slug}`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            <span>{category.name}</span>
+            <span class="cat-bar__count">{category.productCount}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
 </nav>
 
 <style>
-  .category-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: var(--space-3);
-    -webkit-overflow-scrolling: touch;
-  }
-  .category-nav::-webkit-scrollbar { display: none; }
-  .category-nav__item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-5);
-    border: 1px solid var(--color-line);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    text-decoration: none;
-    font-size: var(--text-sm);
-    white-space: nowrap;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    border-radius: var(--radius);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .category-nav__item:hover { border-color: var(--color-ink); }
-  }
-  .category-nav__item:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .category-nav__item.is-active {
-    border-color: var(--color-action);
-    background: var(--color-action-soft);
-  }
-  .category-nav__count {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
+  .cat-bar {
+    border-bottom: 1px solid var(--color-line);
+    margin-bottom: var(--space-6);
   }
 
-  @media (max-width: 600px) {
-    .category-nav__item { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); }
+  .cat-bar__list {
+    display: flex;
+    gap: var(--space-6);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cat-bar__list::-webkit-scrollbar { display: none; }
+
+  .cat-bar__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-bottom: 1.5px solid transparent;
+    margin-bottom: -1px;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    white-space: nowrap;
+    transition: color var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cat-bar__link:hover { color: var(--color-ink); }
+  }
+
+  .cat-bar__link.is-active {
+    color: var(--color-ink);
+    border-bottom-color: var(--color-ink);
+  }
+
+  .cat-bar__count {
+    font-size: 0.6875rem;
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 48rem) {
+    .cat-bar__list { gap: var(--space-8); }
+    .cat-bar__link { font-size: var(--text-md); }
   }
 </style>

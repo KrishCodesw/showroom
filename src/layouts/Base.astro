@@ -1,13 +1,26 @@
 ---
 import '../styles/global.css';
 import { publicConfig } from '../lib/config';
+import catalogueData from '../data/catalogue/catalogue.json';
 
 interface Props {
   title: string;
   description?: string;
+  /** Set on pages where the header should not highlight a category. */
+  currentCategory?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, currentCategory } = Astro.props;
+
+const categories = catalogueData.categories as Array<{
+  slug: string;
+  name: string;
+  productCount: number;
+}>;
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = `${publicConfig.siteUrl}${path === '/' ? '' : path}`;
+const storeLabel = publicConfig.storeName;
 ---
 
 <!doctype html>
@@ -17,52 +30,129 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f6f4ef" />
+    <meta property="og:site_name" content={storeLabel} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <header class="site-header">
-      <div class="site-header__inner">
-        <a class="site-brand" href="/">{publicConfig.storeName}</a>
-        <span class="site-header__label">Bathroom &amp; kitchen fittings</span>
-        <a class="button button--quiet" href="/styleguide">UI inventory</a>
+      <div class="shell site-header__inner">
+        <a class="site-brand" href="/">
+          <span class="site-brand__mark" aria-hidden="true"></span>
+          <span>{storeLabel}</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Categories">
+          {categories.map((category) => (
+            <a
+              class="site-nav__link"
+              href={`/c/${category.slug}`}
+              aria-current={currentCategory === category.slug ? 'page' : undefined}
+            >
+              {category.name}
+            </a>
+          ))}
+        </nav>
+
+        <div class="site-header__actions">
+          <a class="icon-button" href="/search" aria-label="Search products">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" stroke-linecap="round" />
+            </svg>
+            <span class="visually-hidden">Search</span>
+          </a>
+          <button
+            class="icon-button site-menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            id="menu-toggle"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 7h18M3 12h18M3 17h18" stroke-linecap="square" />
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="site-nav-mobile" id="mobile-nav" hidden>
+        <nav aria-label="Categories">
+          <ul>
+            {categories.map((category) => (
+              <li>
+                <a
+                  href={`/c/${category.slug}`}
+                  aria-current={currentCategory === category.slug ? 'page' : undefined}
+                >
+                  <span>{category.name}</span>
+                  <span class="count">{category.productCount}</span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="/search">
+                <span>Search all fittings</span>
+                <span class="count" aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </header>
+
     <main id="main-content"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer__inner">
+        <div>
+          <p class="site-footer__brand">{storeLabel}</p>
+          <p class="site-footer__note">
+            Bathroom and kitchen fittings. Prices in INR. No online payment —
+            we confirm availability and price on WhatsApp before you pay.
+          </p>
+        </div>
+
+        <div>
+          <p class="site-footer__label">Shop</p>
+          <ul class="site-footer__list">
+            {categories.map((category) => (
+              <li><a href={`/c/${category.slug}`}>{category.name}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p class="site-footer__label">Enquiries</p>
+          <ul class="site-footer__list">
+            <li>
+              <a href={`https://wa.me/${publicConfig.storeWhatsapp}`} rel="noopener">WhatsApp us</a>
+            </li>
+            <li><a href="/search">Search by product code</a></li>
+            <li class="muted">Reply hours: {publicConfig.storeReplyHours}</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.getElementById('menu-toggle');
+      const panel = document.getElementById('mobile-nav');
+
+      if (toggle && panel) {
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!open));
+          panel.hidden = open;
+        });
+      }
+    </script>
   </body>
 </html>
-
-<style>
-  .skip-link {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    top: auto;
-    padding: var(--space-3);
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    white-space: nowrap;
-    background: var(--color-action);
-    color: #fff;
-    text-decoration: none;
-    z-index: 10000;
-  }
-  .skip-link:focus {
-    position: fixed;
-    top: var(--space-4);
-    left: var(--space-4);
-    width: auto;
-    height: auto;
-    padding: var(--space-3) var(--space-5);
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-    border-radius: var(--radius);
-    box-shadow: var(--focus-ring);
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-</style>
