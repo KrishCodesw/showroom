@@ -16,7 +16,6 @@ const url = new URL(Astro.request.url);
 const query = url.searchParams.get('q') ?? '';
 const categoryFilter = url.searchParams.get('category') ?? '';
 
-// Filter products by search query (matches code, title, category, finish).
 function matchesQuery(product: CatProduct): boolean {
   if (!query) return false;
   const q = query.toLowerCase();
@@ -39,7 +38,6 @@ const filtered = allProducts.filter((product: CatProduct) => {
   return true;
 });
 
-// Group by finish family for the grid.
 const byFamily = groupByFinishFamily(filtered);
 const gridProducts: CatProduct[] = [];
 for (const [, family] of byFamily) {
@@ -137,7 +135,7 @@ for (const [, family] of byFamily) {
     min-height: 2.75rem;
     padding: 0 var(--space-4);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     font-size: var(--text-md);
     font-family: inherit;
   }
@@ -145,7 +143,7 @@ for (const [, family] of byFamily) {
     min-height: 2.75rem;
     padding: 0 var(--space-4);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     font-size: var(--text-md);
     font-family: inherit;
     background: var(--color-surface);
@@ -163,20 +161,6 @@ for (const [, family] of byFamily) {
     font-size: var(--text-sm);
     color: var(--color-muted);
     margin: 0 0 var(--space-6);
-  }
-
-  .product-grid {
-    display: grid;
-    gap: var(--space-4);
-  }
-  @media (min-width: 600px) {
-    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 900px) {
-    .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1280px) {
-    .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
   .visually-hidden {

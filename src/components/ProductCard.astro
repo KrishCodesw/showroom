@@ -25,20 +25,16 @@ const isLowRes = product.isLowRes;
 const hero = product.imageKind === 'hero';
 ---
 
-<article
-  class:list={[
-    'product-card',
-    { 'product-card--unavailable': !product.available },
-    { 'product-card--low-res': isLowRes },
-  ]}
->
-  <div
-    class:list={[
-      'product-card__media',
-      { 'product-card__media--hero': hero,
-        'product-card__media--cutout': product.imageKind === 'cutout' },
-    ]}
-  >
+<article class:list={[
+  'product-card',
+  { 'product-card--unavailable': !product.available },
+  { 'product-card--low-res': isLowRes },
+]}>
+  <div class:list={[
+    'product-card__media',
+    { 'product-card__media--hero': hero,
+      'product-card__media--cutout': product.imageKind === 'cutout' },
+  ]}>
     {product.imageUrl ? (
       <img
         src={product.imageUrl}
@@ -51,7 +47,10 @@ const hero = product.imageKind === 'hero';
       />
     ) : (
       <div class="product-card__media--placeholder" aria-label="No image available">
-        <span class="placeholder-mark">—</span>
+        <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="64" height="64">
+          <rect x="3" y="3" width="18" height="18"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
       </div>
     )}
   </div>
@@ -83,13 +82,8 @@ const hero = product.imageKind === 'hero';
     flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
     background: var(--color-surface);
-    transition: border-color var(--transition-fast), transform var(--transition-fast);
-  }
-  .product-card:hover { border-color: #b8afa3; transform: translateY(-2px); }
-  @media (hover: none) {
-    .product-card:hover { transform: none; }
+    border-radius: var(--radius);
   }
   .product-card__media {
     display: grid;
@@ -120,7 +114,7 @@ const hero = product.imageKind === 'hero';
     background: var(--color-subtle);
     color: var(--color-muted);
   }
-  .placeholder-mark { font-size: 3rem; line-height: 1; }
+  .placeholder-icon { color: var(--color-muted); width: 4rem; height: 4rem; display: block; margin: 0 auto; }
   .product-card__body {
     display: flex;
     flex: 1;
@@ -162,18 +156,6 @@ const hero = product.imageKind === 'hero';
   .product-card--unavailable { background: #fcfbf9; }
   .product-card--unavailable .product-card__media { filter: saturate(0.55); }
   .product-card--low-res .product-card__media { filter: saturate(0.55); }
-
-  .swatch {
-    display: inline-grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: 1px solid rgba(24, 24, 27, 0.2);
-    border-radius: 50%;
-    background: var(--swatch-neutral);
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .product-card { transition-duration: 0.01ms !important; }

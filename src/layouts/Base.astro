@@ -19,6 +19,7 @@ const { title, description } = Astro.props;
     {description && <meta name="description" content={description} />}
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <div class="site-header__inner">
         <a class="site-brand" href="/">{publicConfig.storeName}</a>
@@ -26,6 +27,42 @@ const { title, description } = Astro.props;
         <a class="button button--quiet" href="/styleguide">UI inventory</a>
       </div>
     </header>
-    <slot />
+    <main id="main-content"><slot /></main>
   </body>
 </html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    top: auto;
+    padding: var(--space-3);
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+    background: var(--color-action);
+    color: #fff;
+    text-decoration: none;
+    z-index: 10000;
+  }
+  .skip-link:focus {
+    position: fixed;
+    top: var(--space-4);
+    left: var(--space-4);
+    width: auto;
+    height: auto;
+    padding: var(--space-3) var(--space-5);
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    border-radius: var(--radius);
+    box-shadow: var(--focus-ring);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+</style>

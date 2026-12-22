@@ -78,17 +78,19 @@ const { family } = Astro.props;
     gap: var(--space-1);
     padding: var(--space-2);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius);
     background: var(--color-surface);
     color: var(--color-ink);
     font-size: var(--text-xs);
     cursor: pointer;
     text-decoration: none;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: border-color var(--transition-fast);
     min-height: 3.5rem;
     min-width: 3.5rem;
   }
-  .finish-swatches__button:hover { border-color: var(--color-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .finish-swatches__button:hover { border-color: var(--color-ink); }
+  }
   .finish-swatches__button:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
@@ -130,14 +132,12 @@ const { family } = Astro.props;
       const alt = button.dataset.alt ?? '';
       const available = button.dataset.available === 'true';
 
-      // Update URL without reload.
       if (slug && window.history && window.history.pushState) {
         const url = new URL(window.location.href);
         url.pathname = `/p/${slug}`;
         window.history.pushState({ path: url.pathname }, '', url.pathname);
       }
 
-      // Dispatch custom event for the page to update the main content.
       button.closest('.finish-swatches')?.dispatchEvent(
         new CustomEvent('finish-selected', {
           detail: { slug, code, finish, price, image, imageWidth, imageHeight, imageKind, isLowRes, alt, available },
@@ -146,7 +146,6 @@ const { family } = Astro.props;
         }),
       );
 
-      // Update visual selection.
       document.querySelectorAll<HTMLElement>('.finish-swatches__button').forEach((b) => {
         b.setAttribute('aria-pressed', String(b === button));
         b.classList.toggle('is-selected', b === button);

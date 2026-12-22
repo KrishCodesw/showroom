@@ -41,7 +41,6 @@ const { categories, current } = Astro.props;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-full);
     background: var(--color-surface);
     color: var(--color-ink);
     text-decoration: none;
@@ -49,8 +48,11 @@ const { categories, current } = Astro.props;
     white-space: nowrap;
     min-height: 2.75rem;
     min-width: 2.75rem;
+    border-radius: var(--radius);
   }
-  .category-nav__item:hover { border-color: var(--color-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .category-nav__item:hover { border-color: var(--color-ink); }
+  }
   .category-nav__item:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);

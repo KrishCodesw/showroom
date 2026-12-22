@@ -18,6 +18,8 @@ export default defineConfig(
       'data/',
       'reports/',
       'scripts/__pycache__/',
+      '.opencode/skills/impeccable/scripts/',
+      '.github/modernize/',
     ],
   },
   js.configs.recommended,

@@ -24,12 +24,10 @@ if (!product) {
   return Astro.redirect('/');
 }
 
-// Group all products by finish family to find finish variants of this product.
 const byFamily = groupByFinishFamily(allProducts);
 const familyBase = baseCode(product.code);
 const family = byFamily.get(familyBase);
 
-// Build finish family data for the swatches component.
 let familyData: {
   baseCode: string;
   products: Array<{
@@ -102,7 +100,7 @@ if (family) {
 
 <Base
   title={product.title}
-  description={`${product.title} — ${product.code}. ${product.categoryName}, ${product.finishLabel || 'finish not specified'}, ${product.sizeLabel || ''}. ${formatPaise(product.effectivePricePaise ?? 0)}.`}
+  description={`${product.title} — ${product.code}. ${product.categoryName}, ${product.finishLabel || 'finish not specified'}, ${product.sizeLabel || ''}. ${product.effectivePricePaise !== null ? formatPaise(product.effectivePricePaise) : 'Price on request'}.`}
 >
   <nav class="product-page__nav" aria-label="Breadcrumbs">
     <ol class="breadcrumb">
@@ -127,7 +125,10 @@ if (family) {
         />
       ) : (
         <div class="product-page__gallery--placeholder" aria-label="No image available">
-          <span class="placeholder-mark">—</span>
+          <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="96" height="96">
+            <rect x="3" y="3" width="18" height="18"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
         </div>
       )}
       <p class="product-page__image-kind">
@@ -205,7 +206,7 @@ if (family) {
     max-height: 60vh;
     object-fit: contain;
     background: var(--color-subtle);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius);
     display: block;
   }
   .product-page__gallery--placeholder {
@@ -215,10 +216,10 @@ if (family) {
     display: grid;
     place-items: center;
     background: var(--color-subtle);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius);
     color: var(--color-muted);
   }
-  .placeholder-mark { font-size: 5rem; line-height: 1; }
+  .placeholder-icon { color: var(--color-muted); width: 6rem; height: 6rem; display: block; margin: 0 auto; }
   .product-page__image-kind {
     font-size: var(--text-xs);
     color: var(--color-muted);
@@ -230,6 +231,7 @@ if (family) {
     letter-spacing: -0.03em;
     margin: 0 0 var(--space-4);
     line-height: 1.35;
+    max-width: 44ch;
   }
   .product-page__meta {
     color: var(--color-muted);
@@ -276,8 +278,6 @@ if (family) {
 </style>
 
 <script>
-  // Live price/availability revalidation. Fetches current data from the server
-  // and updates the reserved price/add-button area without touching the rest of the page.
   const variantId = document.getElementById('add-to-cart')?.dataset.variantId;
   const priceEl = document.querySelector('.product-page__price');
   const addBtn = document.getElementById('add-to-cart');
@@ -321,10 +321,8 @@ if (family) {
     return `${negative ? '-' : ''}₹${grouped}${fraction}`;
   }
 
-  // Revalidate after a short delay so the initial paint is not blocked.
   setTimeout(revalidateAvailability, 100);
 
-  // Finish swatch selection: update main image, price, code, and URL instantly.
   document.addEventListener('finish-selected', (event) => {
     const customEvent = event as CustomEvent<{
       slug?: string;

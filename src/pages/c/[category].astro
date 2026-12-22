@@ -30,7 +30,6 @@ if (!categoryData) {
 
 const allProducts: CatProduct[] = (byCategory as Record<string, CatProduct[]>)[category] ?? [];
 
-// Unique filter values from products in this category.
 const finishOptions = [
   ...new Set(allProducts.map((p: CatProduct) => p.finishCode).filter((code): code is string => code !== null)),
 ].sort();
@@ -38,17 +37,14 @@ const sizeOptions = [
   ...new Set(allProducts.map((p: CatProduct) => p.sizeLabel).filter((label): label is string => label !== null)),
 ].sort();
 
-// Price range from products with prices.
 const pricedProducts = allProducts.filter((p: CatProduct) => p.effectivePricePaise !== null);
 
-// Parse URL query params for filters (used by the client-side filter script).
 const url = new URL(Astro.request.url);
 const currentFinish = url.searchParams.get('finish') ?? '';
 const currentSize = url.searchParams.get('size') ?? '';
 const currentMinPrice = url.searchParams.get('minPrice') ?? '';
 const currentMaxPrice = url.searchParams.get('maxPrice') ?? '';
 
-// Filter products server-side for the initial render.
 function priceMatches(product: CatProduct): boolean {
   if (!product.effectivePricePaise) return !currentMinPrice && !currentMaxPrice;
   if (currentMinPrice && product.effectivePricePaise < Number.parseInt(currentMinPrice, 10)) return false;
@@ -62,7 +58,6 @@ const filteredProducts = allProducts.filter((product: CatProduct) => {
   return priceMatches(product);
 });
 
-// Group by finish family for the product grid (one representative per finish family).
 const byFamily = groupByFinishFamily(filteredProducts);
 const gridProducts: CatProduct[] = [];
 for (const [, family] of byFamily) {
@@ -77,7 +72,7 @@ for (const [, family] of byFamily) {
   <nav class="category-page__nav" aria-label="Breadcrumbs">
     <ol class="breadcrumb">
       <li><a href="/">{publicConfig.storeName}</a></li>
-      <li><a href="/c/{category}">{categoryData.name}</a></li>
+      <li>{categoryData.name}</li>
     </ol>
   </nav>
 
@@ -108,22 +103,12 @@ for (const [, family] of byFamily) {
               <legend>Finish</legend>
               <div class="filter-options">
                 <label class="filter-option">
-                  <input
-                    type="radio"
-                    name="finish"
-                    value=""
-                    checked={currentFinish === ''}
-                  />
+                  <input type="radio" name="finish" value="" checked={currentFinish === ''} />
                   <span>All</span>
                 </label>
                 {finishOptions.map((finish) => (
                   <label class="filter-option">
-                    <input
-                      type="radio"
-                      name="finish"
-                      value={finish}
-                      checked={currentFinish === finish}
-                    />
+                    <input type="radio" name="finish" value={finish} checked={currentFinish === finish} />
                     <span>{finish}</span>
                   </label>
                 ))}
@@ -137,12 +122,7 @@ for (const [, family] of byFamily) {
               <legend>Size</legend>
               <div class="filter-options">
                 <label class="filter-option">
-                  <input
-                    type="radio"
-                    name="size"
-                    value=""
-                    checked={currentSize === ''}
-                  />
+                  <input type="radio" name="size" value="" checked={currentSize === ''} />
                   <span>All</span>
                 </label>
                 {sizeOptions.map((size) => (
@@ -220,16 +200,16 @@ for (const [, family] of byFamily) {
 
   .filters-panel {
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
     background: var(--color-surface);
     padding: var(--space-6);
+    border-radius: var(--radius);
   }
   .filters-panel__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
   .filters-panel__header h2 { margin: 0; font-size: var(--text-md); }
   .filters-form { display: grid; gap: var(--space-6); }
   .filters-form fieldset {
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     padding: var(--space-4);
     margin: 0;
   }
@@ -247,7 +227,7 @@ for (const [, family] of byFamily) {
   .filter-range { display: flex; gap: var(--space-4); margin-top: var(--space-4); }
   .filter-range label { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; }
   .filter-range label span { font-size: var(--text-xs); color: var(--color-muted); }
-  .filter-range input { min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+  .filter-range input { min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); font-size: var(--text-sm); }
 
   .empty-state {
     text-align: center;
@@ -256,20 +236,6 @@ for (const [, family] of byFamily) {
   }
   .empty-state h2 { font-size: var(--text-lg); margin: 0 0 var(--space-4); }
   .empty-state p { margin: 0 0 var(--space-6); }
-
-  .product-grid {
-    display: grid;
-    gap: var(--space-4);
-  }
-  @media (min-width: 600px) {
-    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 900px) {
-    .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1280px) {
-    .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
 
   @media (min-width: 900px) {
     .category-page__content { grid-template-columns: 260px 1fr; }
@@ -286,8 +252,6 @@ for (const [, family] of byFamily) {
 </style>
 
 <script>
-  // Client-side filter handling: update URL and reload to get server-rendered state.
-  // Back button restores URL and scroll position naturally.
   const form = document.getElementById('filters-form');
   const openBtn = document.getElementById('open-filters');
   const closeBtn = document.getElementById('close-filters');

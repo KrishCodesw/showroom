@@ -80,9 +80,7 @@ for (const [, family] of byFamily) {
     padding: var(--space-12) 0 var(--space-10);
     border-bottom: 1px solid var(--color-line);
   }
-  .home__hero__content {
-    max-width: 42ch;
-  }
+  .home__hero__content { max-width: 42ch; }
   .home__hero h1 {
     font-size: var(--text-xl);
     line-height: 0.98;
@@ -95,14 +93,9 @@ for (const [, family] of byFamily) {
     color: var(--color-muted);
     margin: 0 0 var(--space-8);
   }
-  .home__hero .button + .button {
-    margin-left: var(--space-3);
-  }
+  .home__hero .button + .button { margin-left: var(--space-3); }
 
-  .home__categories {
-    padding: var(--space-10) 0;
-    border-bottom: 1px solid var(--color-line);
-  }
+  .home__categories { padding: var(--space-10) 0; border-bottom: 1px solid var(--color-line); }
   .category-nav {
     display: flex;
     flex-wrap: wrap;
@@ -112,33 +105,8 @@ for (const [, family] of byFamily) {
     padding-bottom: var(--space-3);
   }
   .category-nav::-webkit-scrollbar { display: none; }
-  .category-nav__item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-5);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-full);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    text-decoration: none;
-    font-size: var(--text-sm);
-    white-space: nowrap;
-    min-height: 2.75rem;
-  }
-  .category-nav__item:hover { border-color: var(--color-ink); }
-  .category-nav__item:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .category-nav__count {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
 
-  .home__featured {
-    padding: var(--space-10) 0;
-  }
+  .home__featured { padding: var(--space-10) 0; }
   .home__featured h2 {
     font-size: var(--text-lg);
     letter-spacing: -0.03em;
@@ -167,7 +135,6 @@ for (const [, family] of byFamily) {
 </style>
 
 <script>
-  // Prevent horizontal scroll on the category nav when swiping on touch devices.
   document.querySelectorAll<HTMLElement>('.category-nav').forEach((nav) => {
     nav.addEventListener('touchstart', () => {
       nav.style.touchAction = 'pan-y';
