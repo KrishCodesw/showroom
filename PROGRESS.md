@@ -74,6 +74,22 @@
 - Playwright screenshots: 18 tests passing at 360/768/1280px for home, categories, product, search, styleguide
 - All checks passing: `pnpm typecheck`, `pnpm lint`, `pnpm test` (28/28), `pnpm build`, `astro check` (0 errors, 0 warnings, 0 hints)
 
+### Phase 3.5 — Redesign: sharp, minimal, editorial showroom (done)
+
+### Done
+- Impeccable installed (project-scoped, OpenCode provider) with design hooks enabled; telemetry on
+- `PRODUCT.md` written — captures Bath Studio product truth (users, purpose, positioning, constraints, principles, accessibility)
+- Concept-seed ran (mode: persuade, scope: direction) — assigned direction from grounded list; all 6 challengers were inappropriate for bathware (labanotation, festival flyers, fluid ink, teletext, jacquard, bioluminescent), so user's "minimal and sharp, no curved edges" constraint effectively pinned the direction
+- Design tokens rewritten: zero border-radius anywhere (`--radius: 0`), sharp corners only, removed all hover motion from base definitions, finish swatches as sharp squares, minimal typography with tight tracking
+- `global.css` rewritten — no shadows, no glow, no glass, no curves, sharp rectangular components throughout
+- All components rebuilt sharp: `ProductCard`, `CategoryNav`, `FinishSwatches` (zero radius, hairline borders)
+- All pages redesigned sharp: `/` home, `/c/[category]`, `/p/[slug]`, `/search` — sharp hero, sharp category nav, sharp product gallery, sharp actions
+- `Base.astro` — skip-to-content link for keyboard/screen-reader users, sharp focus styles
+- Replaced unicode glyph placeholder icons with SVG
+- All checks pass: `pnpm typecheck`, `pnpm lint`, `pnpm test` (28/28), `pnpm build`, `astro check` (0 errors, 0 warnings, 0 hints)
+- Playwright: 8/8 pages load at 360px and 1280px (`redesign-home`, `redesign-category-basins`, `redesign-product-sc-9815-blm`, `redesign-search`)
+- Impeccable detect: 2 warnings (Instrument Sans flagged as overused font — user approved font changes)
+
 ### Next
 - Phase 4 — Cart and WhatsApp checkout: cart bottom sheet/drawer, sticky bottom cart bar, checkout form, order saving, idempotency, price-change confirmation, confirmation page, WhatsApp handoff, order page with OG preview.
 - Requires Cloudflare account + `STORE_WHATSAPP` for staging URL.
