@@ -17,6 +17,7 @@ import {
 } from '../lib/orders';
 import type { AppBindings } from './types';
 import { checkRateLimit } from './rate-limit';
+import { getClientIp } from './client-ip';
 import {
   authenticateAdmin,
   isAdminOriginAllowed,
@@ -148,10 +149,7 @@ api.post('/orders', async (c) => {
     console.error('Order replay lookup failed:', error);
   }
 
-  const ip =
-    c.req.header('cf-connecting-ip') ??
-    c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ??
-    'local';
+  const ip = getClientIp(c.req.raw);
   const limit = checkRateLimit(
     `orders:${ip}`,
     config.orderRateLimitMax,
@@ -186,7 +184,7 @@ api.post('/orders', async (c) => {
   }
 });
 
-/* ---------- Admin API (Cloudflare Access JWT required) ---------- */
+/* ---------- Admin API (admin session or Cloudflare Access JWT required) ---------- */
 
 const admin = new Hono<{ Bindings: AppBindings }>();
 
@@ -207,8 +205,8 @@ admin.use('*', async (c, next) => {
 });
 
 // State-changing admin requests must come from the store's own origin. This
-// closes CSRF against the Access cookie; header-token callers without Origin
-// are still protected by the JWT itself.
+// closes CSRF against the admin session or Access cookie; header-token callers
+// without Origin are still protected by the JWT itself.
 admin.use('*', async (c, next) => {
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
     let siteUrl: string;

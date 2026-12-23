@@ -49,6 +49,10 @@ export function checkRateLimit(
   return { allowed: true, retryAfterSeconds: 0, remaining: Math.max(0, max - existing.count) };
 }
 
+export function resetRateLimit(key: string): void {
+  buckets.delete(key);
+}
+
 export function resetRateLimits(): void {
   buckets.clear();
 }

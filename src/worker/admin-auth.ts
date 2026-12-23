@@ -1,4 +1,3 @@
-import { parseConfig } from '../lib/config';
 import {
   accessFailureStatus,
   getAccessConfig,
@@ -6,55 +5,94 @@ import {
   verifyAccessJwt,
   type AccessFailureReason,
 } from '../lib/auth/access';
+import {
+  getAdminSessionToken,
+  isAdminPasswordUsable,
+  verifyAdminSession,
+  type AdminSessionFailureReason,
+} from '../lib/auth/admin-session';
+
+export type AdminAuthMode = 'access' | 'password' | 'unconfigured';
+
+export type AdminAuthFailureReason = AccessFailureReason | AdminSessionFailureReason;
 
 export type AdminAuthResult =
-  | { ok: true }
-  | { ok: false; status: 401 | 403 | 503; reason: AccessFailureReason };
+  | { ok: true; mode: 'access' | 'password' }
+  | { ok: false; status: 401 | 403 | 503; reason: AdminAuthFailureReason };
 
 type EnvLike = Record<string, unknown> | undefined;
 
+function readEnvString(env: EnvLike, key: string): string {
+  const value = env?.[key];
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 /**
- * Verifies the Cloudflare Access JWT for an admin request. Used by the Worker
- * gate on /admin and by the /api/admin routes. Fails closed when Access is not
- * configured for the environment.
+ * Chooses the admin auth mode from the environment. Cloudflare Access wins
+ * when either Access variable is present (an incomplete Access setup fails
+ * closed rather than silently falling back to a password). Otherwise the
+ * Worker-managed password is used when ADMIN_PASSWORD is set to 16+ chars.
+ */
+export function getAdminAuthMode(env: EnvLike): AdminAuthMode {
+  if (readEnvString(env, 'ACCESS_TEAM_DOMAIN') !== '' || readEnvString(env, 'ACCESS_AUD') !== '') {
+    return 'access';
+  }
+  return isAdminPasswordUsable(env?.ADMIN_PASSWORD) ? 'password' : 'unconfigured';
+}
+
+/**
+ * Authenticates an admin request. Used by the Worker gate on /admin and by the
+ * /api/admin routes:
+ * - Cloudflare Access mode (when ACCESS_TEAM_DOMAIN/ACCESS_AUD are set):
+ *   verifies the signed Access JWT.
+ * - Password mode (ADMIN_PASSWORD secret set): verifies the signed session
+ *   cookie issued by POST /admin/login.
+ * - Unconfigured: fails closed with 503.
  */
 export async function authenticateAdmin(
   request: Request,
   env: EnvLike,
 ): Promise<AdminAuthResult> {
-  let config;
-  try {
-    config = parseConfig((env ?? {}) as Record<string, string | undefined>);
-  } catch {
+  const raw = (env ?? {}) as Record<string, unknown>;
+  const mode = getAdminAuthMode(raw);
+  if (mode === 'unconfigured') {
     return { ok: false, status: 503, reason: 'not_configured' };
   }
 
-  const access = getAccessConfig({
-    ACCESS_TEAM_DOMAIN: config.accessTeamDomain,
-    ACCESS_AUD: config.accessAud,
-  });
-  const token = getAccessToken(request.headers);
+  if (mode === 'access') {
+    const access = getAccessConfig({
+      ACCESS_TEAM_DOMAIN: readEnvString(raw, 'ACCESS_TEAM_DOMAIN'),
+      ACCESS_AUD: readEnvString(raw, 'ACCESS_AUD'),
+    });
+    const token = getAccessToken(request.headers);
 
-  let result;
-  try {
-    result = await verifyAccessJwt(token, access);
-  } catch (error) {
-    console.error('Access verification error:', error);
-    result = { ok: false, reason: 'jwks_unavailable' } as const;
+    let result;
+    try {
+      result = await verifyAccessJwt(token, access);
+    } catch (error) {
+      console.error('Access verification error:', error);
+      result = { ok: false, reason: 'jwks_unavailable' } as const;
+    }
+
+    if (result.ok) return { ok: true, mode: 'access' };
+    return {
+      ok: false,
+      status: accessFailureStatus(result.reason),
+      reason: result.reason,
+    };
   }
 
-  if (result.ok) return { ok: true };
-  return {
-    ok: false,
-    status: accessFailureStatus(result.reason),
-    reason: result.reason,
-  };
+  const password = raw.ADMIN_PASSWORD as string;
+  const session = await verifyAdminSession(getAdminSessionToken(request.headers), password);
+  if (session.ok) return { ok: true, mode: 'password' };
+  return { ok: false, status: 401, reason: session.reason };
 }
 
 /**
  * Same-origin check for admin state-changing requests. Browsers send Origin
- * on POST; requests without one (CLI, tests) rely on the Access JWT instead.
- * If Sec-Fetch-Site is present it must be same-origin/same-site/none.
+ * on POST; requests without one (CLI, tests) rely on the Access token or
+ * signed session cookie instead. If Sec-Fetch-Site is present it must be
+ * same-origin/same-site/none.
  */
 export function isAdminOriginAllowed(request: Request, siteUrl: string): boolean {
   const headers = request.headers;
@@ -87,10 +125,10 @@ export function renderAdminDeniedPage(status: 401 | 403 | 503, reason: string): 
     status === 503 ? 'Admin is not set up yet' : 'Admin access is required';
   const detail =
     status === 503
-      ? 'Cloudflare Access is not configured for this environment, so admin is closed.'
+      ? 'Admin sign-in is not configured for this environment, so admin is closed.'
       : status === 403
-        ? 'Cloudflare Access could not confirm that you are allowed into admin.'
-        : 'Sign in through Cloudflare Access to open admin.';
+        ? 'Admin access could not be confirmed for this request.'
+        : 'Sign in to open admin.';
   const code = reason.replace(/[^a-z_]/g, '');
   return `<!doctype html>
 <html lang="en-IN">

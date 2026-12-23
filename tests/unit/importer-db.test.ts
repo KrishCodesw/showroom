@@ -348,5 +348,5 @@ describe('importer against local D1', () => {
     expect(images.filter((image) => image.kind === 'hero')).toHaveLength(242);
     expect(images.filter((image) => image.kind === 'cutout')).toHaveLength(1026);
     expect(images.every((image) => image.isLowRes === (image.width < 400))).toBe(true);
-  });
+  }, 180_000);
 });

@@ -11,6 +11,8 @@
   "observability": {
     "enabled": true
   },
+  // Set ADMIN_PASSWORD as a Worker secret, not a var:
+  // npx wrangler secret put ADMIN_PASSWORD (16+ characters).
   "vars": {
     "STORE_NAME": "Bath Studio",
     "STORE_WHATSAPP": "918976040283",

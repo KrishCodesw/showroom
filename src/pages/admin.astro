@@ -53,17 +53,30 @@ Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
       <h1>{auth.status === 503 ? 'Admin is not set up yet' : 'Admin access is required'}</h1>
       <p class="admin__lede">
         {auth.status === 503
-          ? 'Cloudflare Access is not configured for this environment, so admin is closed.'
-          : 'Sign in through Cloudflare Access to open admin.'}
+          ? 'Admin sign-in is not configured for this environment, so admin is closed.'
+          : 'Sign in to open admin.'}
       </p>
       <p class="admin-denied__reason">Reference: <code>{auth.reason}</code></p>
-      <p class="admin-denied__links"><a class="button" href="/">Back to store</a></p>
+      <p class="admin-denied__links">
+        <a class="button" href={auth.status === 401 ? '/admin/login' : '/'}>
+          {auth.status === 401 ? 'Sign in' : 'Back to store'}
+        </a>
+      </p>
     </div>
   ) : (
     <div class="shell page admin">
       <header class="admin__head">
-        <p class="eyebrow">Store admin</p>
-        <h1>Orders</h1>
+        <div class="admin__head-row">
+          <div>
+            <p class="eyebrow">Store admin</p>
+            <h1>Orders</h1>
+          </div>
+          {auth.ok && auth.mode === 'password' && (
+            <form class="admin__signout" method="post" action="/admin/logout">
+              <button class="button button--quiet" type="submit">Sign out</button>
+            </form>
+          )}
+        </div>
         <p class="admin__lede">
           Review incoming orders, update their status after contacting the customer on WhatsApp, and
           switch variant availability. This page is private and not indexed.
@@ -216,6 +229,16 @@ Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
   .admin { max-width: 68rem; }
 
   .admin__head { margin-block: var(--space-6) var(--space-5); max-width: 46rem; }
+
+  .admin__head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .admin__signout { margin: 0; }
 
   .admin h1, .admin-denied h1 {
     margin-top: var(--space-2);
@@ -590,7 +613,7 @@ Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
           select.value = previous;
           setFeedback(
             feedback,
-            'Session expired or not allowed. Reload the page and sign in through Cloudflare Access.',
+            'Session expired. Reload the page and sign in again.',
             'error',
           );
         } else if (response.status === 503) {
@@ -672,7 +695,7 @@ Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
         clearResults();
         setFeedback(
           searchStatus,
-          'Session expired or not allowed. Reload the page and sign in through Cloudflare Access.',
+          'Session expired. Reload the page and sign in again.',
           'error',
         );
         return;
@@ -756,7 +779,7 @@ Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
       } else if (response.status === 401 || response.status === 403) {
         setFeedback(
           actionStatus,
-          'Session expired or not allowed. Reload the page and sign in through Cloudflare Access.',
+          'Session expired. Reload the page and sign in again.',
           'error',
         );
       } else if (response.status === 503) {

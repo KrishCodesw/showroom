@@ -493,32 +493,61 @@ test.describe('Phase 4 checkout and order page', () => {
     });
   }
 
-  test('admin page and admin API fail closed locally when Access is not configured', async ({ page }) => {
+  test('signed-out admin pages redirect to the password login and admin APIs return 401', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const response = await page.goto('/admin');
-    expect(response?.status()).toBe(503);
-    await expect(page.locator('[data-admin-denied]')).toBeVisible();
-    await expect(page.locator('[data-admin-denied]')).toHaveAttribute('data-reason', 'not_configured');
-    await expect(page.locator('h1')).toHaveText('Admin is not set up yet');
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page.locator('[data-admin-login]')).toBeVisible();
+    await expect(page.locator('h1')).toHaveText('Sign in');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-    await expectNoHorizontalOverflow(page, 'admin denied 1280');
-    await page.screenshot({ path: 'reports/screenshots/phase4-admin-denied-1280.png', fullPage: false });
+    await expect(page.locator('#admin-password')).toHaveAttribute('autocomplete', 'current-password');
+    const loginSizing = await page.evaluate(() => {
+      const input = document.getElementById('admin-password');
+      const button = document.querySelector('[data-login-form] button');
+      if (!input || !button) return null;
+      return {
+        fontSize: Number.parseFloat(getComputedStyle(input).fontSize),
+        inputHeight: input.getBoundingClientRect().height,
+        buttonHeight: button.getBoundingClientRect().height,
+      };
+    });
+    expect(loginSizing).not.toBeNull();
+    expect(loginSizing!.fontSize).toBeGreaterThanOrEqual(16);
+    expect(loginSizing!.inputHeight).toBeGreaterThanOrEqual(44);
+    expect(loginSizing!.buttonHeight).toBeGreaterThanOrEqual(44);
+
+    const loginResponse = await page.request.get('/admin/login');
+    expect(loginResponse.status()).toBe(200);
+    expect(loginResponse.headers()['cache-control']).toBe('no-store');
+    expect(loginResponse.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    await expectNoHorizontalOverflow(page, 'admin login 1280');
+    await page.screenshot({
+      path: 'reports/screenshots/phase4-admin-login-1280.png',
+      fullPage: false,
+    });
 
     const apiGet = await page.request.get('/api/admin/orders');
-    expect(apiGet.status()).toBe(503);
+    expect(apiGet.status()).toBe(401);
     expect(apiGet.headers()['cache-control'] ?? '').not.toContain('public');
-    expect(await apiGet.json()).toEqual({ error: 'admin_not_configured', reason: 'not_configured' });
+    expect(await apiGet.json()).toEqual({ error: 'unauthorized', reason: 'missing_session' });
 
     const apiPost = await page.request.post('/api/admin/orders/1/status', {
       data: { status: 'paid' },
       headers: { origin: BASE_URL },
     });
-    expect(apiPost.status()).toBe(503);
-    expect(await apiPost.json()).toEqual({ error: 'admin_not_configured', reason: 'not_configured' });
+    expect(apiPost.status()).toBe(401);
+    expect(await apiPost.json()).toEqual({ error: 'unauthorized', reason: 'missing_session' });
 
     await page.setViewportSize({ width: 360, height: 780 });
     await page.reload();
-    await expect(page.locator('[data-admin-denied]')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'admin denied 360');
+    await expect(page.locator('[data-admin-login]')).toBeVisible();
+    await expectNoHorizontalOverflow(page, 'admin login 360');
+    await page.screenshot({
+      path: 'reports/screenshots/phase4-admin-login-360.png',
+      fullPage: false,
+    });
   });
 });

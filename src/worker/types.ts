@@ -13,4 +13,6 @@ export interface AppBindings {
   ORDER_RATE_LIMIT_WINDOW_SECONDS?: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
+  /** Worker secret for the built-in /admin password login (16+ chars). */
+  ADMIN_PASSWORD?: string;
 }

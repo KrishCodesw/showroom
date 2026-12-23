@@ -16,6 +16,8 @@ import {
 } from '../../src/lib/order-service';
 import { parseConfig, type ServerConfig } from '../../src/lib/config';
 import { api } from '../../src/worker/api';
+import { adminAuthRoutes } from '../../src/worker/admin-login';
+import { createAdminSessionToken } from '../../src/lib/auth/admin-session';
 import { checkRateLimit, resetRateLimits } from '../../src/worker/rate-limit';
 import { authenticateAdmin, isAdminOriginAllowed } from '../../src/worker/admin-auth';
 import { clearAccessKeyCache } from '../../src/lib/auth/access';
@@ -1078,6 +1080,155 @@ describe('worker API routes', () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it('guards admin APIs with the password session cookie and same-origin checks', async () => {
+    const password = 'route-test-admin-password-2026';
+    const passwordBindings = {
+      ...bindings(),
+      ADMIN_PASSWORD: password,
+    } as unknown as AppBindings;
+
+    // No cookie, a forged cookie and a cookie signed with a different password all fail closed.
+    const noSession = await api.request('/admin/orders', {}, passwordBindings);
+    expect(noSession.status).toBe(401);
+    expect(await noSession.json()).toEqual({ error: 'unauthorized', reason: 'missing_session' });
+
+    const forged = await api.request(
+      '/admin/orders',
+      { headers: { cookie: 'bath_admin_session=v1.forged.signature' } },
+      passwordBindings,
+    );
+    expect(forged.status).toBe(401);
+    expect(await forged.json()).toEqual({ error: 'unauthorized', reason: 'invalid_session' });
+
+    // A session signed with a different password is rejected.
+    const otherPasswordToken = await createAdminSessionToken('another-route-test-password-2026');
+    const wrongPasswordCookie = await api.request(
+      '/admin/orders',
+      { headers: { cookie: `bath_admin_session=${otherPasswordToken}` } },
+      passwordBindings,
+    );
+    expect(wrongPasswordCookie.status).toBe(401);
+    expect(await wrongPasswordCookie.json()).toEqual({
+      error: 'unauthorized',
+      reason: 'invalid_session',
+    });
+
+    // Sign in through the login route and reuse its cookie for the admin API.
+    const login = await adminAuthRoutes.request(
+      'https://store.test/admin/login',
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          origin: 'https://store.test',
+          'cf-connecting-ip': '203.0.113.77',
+        },
+        body: new URLSearchParams({ password }).toString(),
+      },
+      passwordBindings,
+    );
+    expect(login.status).toBe(303);
+    const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+    expect(cookie).toMatch(/^bath_admin_session=v1\./);
+
+    const created = await createOrder(
+      db,
+      config,
+      {
+        items: [{ variantId: fixture.variantA, quantity: 1, expectedPricePaise: 199900 }],
+        customer,
+      },
+      'admin-session-order-0001',
+    );
+    expect(created.status).toBe(201);
+    if (created.status !== 201) return;
+    const orderRow = await db
+      .prepare('SELECT id FROM orders WHERE order_number = ?')
+      .bind(created.body.order.number)
+      .first<{ id: number }>();
+    const orderId = orderRow!.id;
+
+    const list = await api.request('/admin/orders', { headers: { cookie } }, passwordBindings);
+    expect(list.status).toBe(200);
+    const listBody = (await list.json()) as { orders: Array<{ id: number; customerPhone: string }> };
+    expect(listBody.orders).toHaveLength(1);
+    expect(listBody.orders[0]).toMatchObject({ id: orderId, customerPhone: '9876543210' });
+
+    const search = await api.request(
+      '/admin/variants/search?q=SC-1016',
+      { headers: { cookie } },
+      passwordBindings,
+    );
+    expect(search.status).toBe(200);
+    const searchBody = (await search.json()) as { variants: Array<{ code: string }> };
+    expect(searchBody.variants).toHaveLength(3);
+
+    // Cross-origin state changes are refused even with a valid session cookie.
+    const crossOrigin = await api.request(
+      `/admin/orders/${orderId}/status`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie, origin: 'https://evil.example' },
+        body: JSON.stringify({ status: 'paid' }),
+      },
+      passwordBindings,
+    );
+    expect(crossOrigin.status).toBe(403);
+    expect(await crossOrigin.json()).toEqual({ error: 'forbidden_origin' });
+    const unchanged = await db
+      .prepare('SELECT status FROM orders WHERE id = ?')
+      .bind(orderId)
+      .first<{ status: string }>();
+    expect(unchanged?.status).toBe('new');
+
+    const status = await api.request(
+      `/admin/orders/${orderId}/status`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie, origin: 'https://store.test' },
+        body: JSON.stringify({ status: 'contacted' }),
+      },
+      passwordBindings,
+    );
+    expect(status.status).toBe(200);
+    expect(await status.json()).toEqual({ ok: true, id: orderId, status: 'contacted' });
+
+    const toggle = await api.request(
+      `/admin/variants/${fixture.variantA}/availability`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie, origin: 'https://store.test' },
+        body: JSON.stringify({ available: false }),
+      },
+      passwordBindings,
+    );
+    expect(toggle.status).toBe(200);
+    expect(await toggle.json()).toEqual({ ok: true, id: fixture.variantA, available: false });
+
+    const live = await api.request(
+      `/catalogue/availability?variantIds=${fixture.variantA}`,
+      {},
+      passwordBindings,
+    );
+    const liveBody = (await live.json()) as { variants: Array<{ available: boolean }> };
+    expect(liveBody.variants[0]?.available).toBe(false);
+
+    // Signing out clears the cookie and a missing session cannot change anything.
+    const logout = await adminAuthRoutes.request(
+      'https://store.test/admin/logout',
+      {
+        method: 'POST',
+        headers: { origin: 'https://store.test', cookie },
+      },
+      passwordBindings,
+    );
+    expect(logout.status).toBe(303);
+    expect(logout.headers.get('set-cookie')).toContain('Max-Age=0');
+
+    const afterLogout = await api.request('/admin/orders', {}, passwordBindings);
+    expect(afterLogout.status).toBe(401);
   });
 });
 
