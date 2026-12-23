@@ -17,6 +17,8 @@
     "STORE_REPLY_HOURS": "As per availability",
     "PUBLIC_SITE_URL": "http://localhost:4321",
     "ENVIRONMENT": "development",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
     "ORDER_RATE_LIMIT_MAX": "10",
     "ORDER_RATE_LIMIT_WINDOW_SECONDS": "600"
   },

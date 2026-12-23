@@ -118,3 +118,41 @@
 5. Cloudflare account and staging `*.workers.dev` URL needed before Phase 4; `wrangler.jsonc` D1 `database_id` is a local placeholder until then.
 6. Confirmed: 100 blank-price rows stay unpublished until prices are entered manually.
 7. Confirmed: `variants.mrp_paise` nullable to represent those 100 blank-price rows honestly.
+
+## Phase 4 — Cart and WhatsApp checkout (done, awaiting approval)
+
+### Done
+- Cart: vanilla TS modules in `src/lib/cart/` (`store.ts`, `client.ts`), `localStorage` key `bath-studio.cart.v1`; server-rendered slot markup (Add / Check availability / quantity stepper) on product cards and product pages; Add from card or product page switches to a stepper in one tap; quantity controls inside the cart update card steppers and badge.
+- Cart layer: mobile sticky bar (`#cart-bar`, count, total, View cart) below 48rem with body bottom padding so content is never covered; bottom sheet below 64rem; right-hand drawer at 64rem+; focus trap, scroll lock, Escape/backdrop close, focus restore. Checkout/confirmed/order/admin pages hide the bar.
+- Live revalidation: `/api/catalogue/availability` reads D1 and returns published/available/effective price; visible cards, product slots, cart and checkout lines revalidate; unavailable items hide Add and show Check availability (WhatsApp with code and link). Admin availability off makes variants unorderable server-side.
+- Checkout `/checkout` (noindex, pre-rendered): summary + form (name, mobile, PIN code, optional note, optional GSTIN), inline validation, draft in `sessionStorage`, cart and draft survive reload, idempotency key in `sessionStorage` kept until `/checkout/confirmed` is shown. Client sends only variant IDs, quantities, `expectedPricePaise` and customer fields.
+- Orders API `POST /api/orders`: requires `Idempotency-Key` (8–100 chars); replays an existing saved order before rate limiting; else fixed-window per-IP rate limit (`ORDER_RATE_LIMIT_MAX` / `_WINDOW_SECONDS`, returns 429 + `Retry-After`); Zod validation; D1 resolves prices/totals and snapshots each line; blank selling price uses MRP; unpublished/unavailable/unpriced/unknown variants return 409 `items_unavailable`; changed prices return 409 `price_changed` with old and current prices and save nothing; confirmation resubmit updates cart price snapshots and saves once.
+- Order numbers `BS-<yymmdd>-<4 base32>` with collision retry; 32-byte base64url token; `image_key` snapshot; D1 batch insert orders + order_items.
+- WhatsApp: `https://wa.me/<digits>?text=<encoded>`; message is order link first, order number, up to five item lines (`code xqty`) then `+N more`, total, `Please confirm availability.` Checkout saves the order, stores the result plus one-time `autoOpen` / `pendingClear` flags, navigates in the same tab to `/checkout/confirmed`, which auto-opens WhatsApp after 450ms and clears cart, draft and key only once that page is shown. Confirmation page offers Open WhatsApp and Copy message (clipboard + textarea/selection fallback) and a "WhatsApp did not open" fallback after 2.6s.
+- `/o/<token>` (noindex, no-store, dynamic): shows item photos, code, title, finish, quantity, unit/line prices, total and public status; never renders customer name, phone, PIN, note or GSTIN; server-rendered absolute `og:image` (first item photo) and `og:title` (order number and total); unknown/invalid tokens return a real 404.
+- Admin: `/admin` (noindex, no-store, dynamic) lists orders with contact details for the team, per-order status select (`new, contacted, availability_confirmed, payment_link_sent, paid, dispatched, delivered, cancelled, refunded`), variant search, and availability switch per variant. `/api/admin/*` JSON routes. Cloudflare Access RS256 JWT verified with Web Crypto against the team's JWKS (header `Cf-Access-Jwt-Assertion` or `CF_Authorization` cookie), with iss/aud/exp/nbf checks; Worker gate covers `/admin` and `/admin/*`, Hono middleware covers `/api/admin/*`; state-changing admin requests require same-origin. Unconfigured Access fails closed with 503.
+- Config: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ORDER_RATE_LIMIT_MAX`, `ORDER_RATE_LIMIT_WINDOW_SECONDS` in `.env`/`.env.example`/`wrangler.jsonc` (Access empty by default); `.env` remains git-ignored. `wrangler.jsonc` D1 id remains a local placeholder.
+- Screenshots: `reports/screenshots/phase4-*.png` for cart bar/sheet at 360, cart at 768, drawer at 1280, checkout at 360/768/1280, price change, unavailable, confirmed, order page at 360/1280, admin denied. Reviewed at 360/768/1280; fixed dynamic checkout/admin markup styles that had been missed by Astro scoped CSS, and fixed the price-change row layout.
+
+### Checks (run on final tree)
+- `pnpm typecheck` — passed.
+- `pnpm lint` — passed.
+- `pnpm check` — 67 files, 0 errors, 0 warnings, 0 hints.
+- `pnpm test` — 6 files, 70 tests passed (new `orders.test.ts`, `access.test.ts`, `orders-db.test.ts` incl. real local D1 via `getPlatformProxy`, route auth with stubbed JWKS, rate limiter, public order PII checks).
+- `pnpm build` — passed (catalogue pre-rendered; client catalogue JS remains below 80KB gzip: cart chunk ~3.8KB, product page script ~1.4KB, checkout ~3.8KB, confirmed ~1.2KB; React island only loaded on filter pages as before).
+- `npx playwright test` — 68 passed (new `cart.test.ts` 6 tests + `checkout.test.ts` 8 tests; existing 54 regression tests pass). Flows covered: card add→stepper persistence, bottom sheet focus trap/Escape/backdrop, drawer, product qty/finish switch, live card revalidation, sticky bar not covering footer, validation, draft reload, real order creation, same-tab WhatsApp handoff, confirmation copy/clear, public order page OG/noindex/no PII/404, price-change confirm, unavailable/429/500/network/400 states, empty states, no horizontal overflow, admin denied/API fail closed.
+
+### Known limitations / notes
+- Rate limiting is an in-memory fixed-window bucket per Worker isolate; it stops accidental double taps and casual abuse in one isolate but is not a global edge guarantee. Add Cloudflare edge rate limiting (or a D1-backed bucket) before high-traffic launch.
+- Authenticated admin UI and the real Cloudflare Access JWKS flow are not exercised end-to-end locally because `.env` has no Access team domain/audience. JWT verification, denial of every admin API route, origin checks, status update and availability toggle are covered by unit tests with a locally generated RS256 key and stubbed JWKS fetch; the denied `/admin` page is covered in Playwright. Verify against real Access before launch.
+- Local development uses placeholder values (`STORE_WHATSAPP=910000000000`, `PUBLIC_SITE_URL=http://localhost:4321`, empty Access values, placeholder D1 `database_id`).
+- `GET /api/catalogue/availability` accepts up to 100 IDs per request; no stock counts exist anywhere.
+
+### Open questions / confirmations needed (Phase 4)
+1. Real `STORE_WHATSAPP` number (E.164 digits, no `+`). Current placeholder `910000000000` is shown in WhatsApp links and footer/checkout.
+2. Production `PUBLIC_SITE_URL` (absolute https URL) for canonical links, order links in WhatsApp messages, OG tags and admin origin checks. Current value is `http://localhost:4321`.
+3. `ACCESS_TEAM_DOMAIN` (e.g. `your-team.cloudflareaccess.com`) and `ACCESS_AUD` (Access application AUD tag). Both are empty, so admin fails closed with 503 until set; set them in Cloudflare Worker vars/secrets, not git.
+4. Cloudflare account, staging `*.workers.dev` URL, and real D1 `database_id` (currently `00000000-0000-0000-0000-000000000000`).
+5. `STORE_REPLY_HOURS` is still the placeholder "As per availability".
+6. Unconfirmed policies/facts to supply before showing them: shipping fee, GST rate, return policy, warranty, business name/address/contact details. Checkout copy currently only says shipping and taxes are not added on the site and are confirmed on WhatsApp before payment.
+7. Confirm edge rate limiting approach for production (Cloudflare rate limiting rule recommended) and desired order-rate limits (local `.env` currently 100/10min for tests; `wrangler.jsonc` uses 10/10min).

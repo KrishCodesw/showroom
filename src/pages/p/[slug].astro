@@ -30,6 +30,7 @@ const family = byFamily.get(familyBase);
 type FamilyProduct = {
   code: string;
   slug: string;
+  variantId: number;
   title: string;
   finishLabel: string | null;
   finishCode: string | null;
@@ -68,6 +69,7 @@ if (family && family.length > 1) {
       return {
         code: item.code,
         slug: item.slug,
+        variantId: item.variantId,
         title: item.title,
         finishLabel: item.finishLabel,
         finishCode: item.finishCode,
@@ -189,7 +191,7 @@ const details: { label: string; value: string; field?: string }[] = [
         )}
 
         <div class="product__buy">
-          <div class="product__qty">
+          <div class="product__qty" id="product-qty">
             <label for="qty" class="product__qty-label">Quantity</label>
             <div class="stepper">
               <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
@@ -198,13 +200,38 @@ const details: { label: string; value: string; field?: string }[] = [
             </div>
           </div>
 
-          <div class="product__actions">
-            <button class="button button--block" id="add-to-cart" type="button" data-variant-id={String(product.variantId)} hidden={!product.available}>
+          <div
+            class="product__actions"
+            data-cart-slot="product"
+            data-variant-id={String(product.variantId)}
+            data-slug={product.slug}
+            data-code={product.code}
+            data-title={name}
+            data-finish={product.finishLabel ?? product.finishCode ?? ''}
+            data-size={product.sizeLabel ?? ''}
+            data-price-paise={product.effectivePricePaise !== null ? String(product.effectivePricePaise) : ''}
+            data-image={product.imageUrl ?? ''}
+            data-image-width={product.imageWidth ? String(product.imageWidth) : ''}
+            data-image-height={product.imageHeight ? String(product.imageHeight) : ''}
+            data-available={String(product.available)}
+            data-qty-input="qty"
+            data-cart-picker="product-qty"
+            data-cart-incart="product-incart"
+          >
+            <button class="button button--block" id="add-to-cart" type="button" data-cart-add hidden={!product.available}>
               Add to cart
             </button>
-            <a class="button button--quiet button--block" id="check-availability" href={whatsappHref} rel="noopener" hidden={product.available}>
+            <a class="button button--quiet button--block" id="check-availability" href={whatsappHref} rel="noopener" data-cart-check hidden={product.available}>
               Check availability
             </a>
+            <div class="stepper stepper--product" data-cart-stepper hidden role="group" aria-label={`Quantity of ${product.code}`}>
+              <button type="button" data-cart-dec aria-label={`Decrease quantity of ${product.code}`}>−</button>
+              <span class="stepper__value" data-cart-qty aria-live="polite">1</span>
+              <button type="button" data-cart-inc aria-label={`Increase quantity of ${product.code}`}>+</button>
+            </div>
+            <p class="product__incart" id="product-incart" hidden>
+              In your cart. <button type="button" data-cart-open>View cart</button>
+            </p>
           </div>
         </div>
 
@@ -355,7 +382,28 @@ const details: { label: string; value: string; field?: string }[] = [
     color: var(--color-muted);
   }
 
-  .product__actions { display: grid; }
+  .product__actions { display: grid; gap: var(--space-2); }
+
+  .product__actions .stepper { width: 100%; }
+  .product__actions .stepper button { flex: 1; }
+  .product__actions .stepper__value { flex: 1; width: auto; }
+
+  .product__incart {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .product__incart button {
+    min-height: 2.75rem;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
 
   .product__whatsapp {
     display: inline-flex;
@@ -424,6 +472,8 @@ const details: { label: string; value: string; field?: string }[] = [
 </style>
 
 <script>
+  import { syncCartSlots } from '../../lib/cart/client';
+
   const qtyInput = document.getElementById('qty') as HTMLInputElement | null;
   const minus = document.getElementById('qty-minus');
   const plus = document.getElementById('qty-plus');
@@ -472,10 +522,13 @@ const details: { label: string; value: string; field?: string }[] = [
   document.addEventListener('finish-selected', (event) => {
     const detail = (event as CustomEvent<{
       slug?: string;
+      variantId?: number;
       code?: string;
+      title?: string;
       finish?: string;
       size?: string;
       price?: string;
+      pricePaise?: number;
       image?: string;
       imageWidth?: number;
       imageHeight?: number;
@@ -484,6 +537,21 @@ const details: { label: string; value: string; field?: string }[] = [
     }>).detail;
 
     if (!detail) return;
+
+    const slot = document.querySelector<HTMLElement>('[data-cart-slot="product"]');
+    if (slot) {
+      if (detail.variantId) slot.dataset.variantId = String(detail.variantId);
+      if (detail.slug) slot.dataset.slug = detail.slug;
+      if (detail.code) slot.dataset.code = detail.code;
+      if (detail.title) slot.dataset.title = detail.title;
+      if (detail.finish !== undefined) slot.dataset.finish = detail.finish;
+      if (detail.size !== undefined) slot.dataset.size = detail.size;
+      if (detail.pricePaise) slot.dataset.pricePaise = String(detail.pricePaise);
+      if (detail.image !== undefined) slot.dataset.image = detail.image;
+      if (detail.imageWidth !== undefined) slot.dataset.imageWidth = String(detail.imageWidth);
+      if (detail.imageHeight !== undefined) slot.dataset.imageHeight = String(detail.imageHeight);
+      slot.dataset.available = String(detail.available !== false);
+    }
 
     const image = document.getElementById('product-image') as HTMLImageElement | null;
     if (image) {
@@ -525,40 +593,45 @@ const details: { label: string; value: string; field?: string }[] = [
       if (checkAvailability) checkAvailability.href = whatsapp.href;
     }
 
-    const addButton = document.getElementById('add-to-cart');
-    if (addButton) {
-      const unavailable = detail.available === false;
-      addButton.toggleAttribute('hidden', unavailable);
-      checkAvailability?.toggleAttribute('hidden', !unavailable);
-    }
+    syncCartSlots();
+    if (detail.variantId) void revalidateAvailability();
   });
 
   async function revalidateAvailability(): Promise<void> {
-    const addButton = document.getElementById('add-to-cart') as HTMLButtonElement | null;
-    const checkAvailability = document.getElementById('check-availability') as HTMLAnchorElement | null;
-    const variantId = addButton?.dataset.variantId;
-    if (!variantId) return;
+    const slot = document.querySelector<HTMLElement>('[data-cart-slot="product"]');
+    const requestedVariantId = slot?.dataset.variantId;
+    if (!slot || !requestedVariantId) return;
 
     try {
-      const response = await fetch(`/api/catalogue/availability?variantIds=${variantId}`);
+      const response = await fetch(
+        `/api/catalogue/availability?variantIds=${encodeURIComponent(requestedVariantId)}`,
+      );
       if (!response.ok) return;
       const data = await response.json();
+      // A finish switch may have changed the slot while this request was in flight.
+      if (slot.dataset.variantId !== requestedVariantId) return;
       const variant = data.variants?.[0];
       if (!variant || !variant.found) return;
 
       const price = document.getElementById('product-price');
       if (price && typeof variant.effectivePricePaise === 'number') {
         price.textContent = formatPaiseClient(variant.effectivePricePaise);
+        slot.dataset.pricePaise = String(variant.effectivePricePaise);
       }
 
-      if (variant.available === false) {
-        addButton.hidden = true;
-        checkAvailability?.removeAttribute('hidden');
+      const available = variant.available !== false;
+      slot.dataset.available = String(available);
+      const checkAvailability = document.getElementById('check-availability') as HTMLAnchorElement | null;
+      const whatsapp = document.getElementById('whatsapp-link') as HTMLAnchorElement | null;
+      if (checkAvailability && whatsapp) {
+        checkAvailability.href = whatsapp.href;
       }
+      syncCartSlots();
     } catch {
       // Offline or blocked: the server-rendered price and availability stay on screen.
     }
   }
 
   window.setTimeout(revalidateAvailability, 150);
+  window.addEventListener('cart:change', () => syncCartSlots());
 </script>

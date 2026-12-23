@@ -1,0 +1,773 @@
+---
+export const prerender = false;
+import { env } from 'cloudflare:workers';
+import type { D1Database } from '@cloudflare/workers-types';
+import Base from '../layouts/Base.astro';
+import { parseConfig } from '../lib/config';
+import { authenticateAdmin } from '../worker/admin-auth';
+import { listAdminOrders, type AdminOrder } from '../lib/order-service';
+import { ORDER_STATUSES } from '../lib/db/schema';
+import { ADMIN_STATUS_LABELS, formatOrderDate } from '../lib/order-display';
+import { formatPaise } from '../lib/money';
+
+const storeName = (() => {
+  try {
+    return parseConfig(env as unknown as Record<string, string | undefined>).storeName;
+  } catch {
+    return 'Store admin';
+  }
+})();
+
+const auth = await authenticateAdmin(Astro.request, env as unknown as Record<string, unknown>);
+
+let orders: AdminOrder[] = [];
+let loadError = false;
+
+if (auth.ok) {
+  try {
+    const bindings = env as unknown as { DB?: D1Database };
+    if (!bindings.DB) throw new Error('DB binding is missing');
+    orders = await listAdminOrders(bindings.DB);
+  } catch (error) {
+    console.error('Admin orders load failed:', error);
+    loadError = true;
+  }
+} else {
+  Astro.response.status = auth.status;
+}
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+---
+
+<Base
+  title={`Admin — ${storeName}`}
+  description="Private order and availability admin."
+  noindex
+  showCart={false}
+  cartBar={false}
+>
+  {!auth.ok ? (
+    <div class="shell page admin-denied" data-admin-denied data-reason={auth.reason}>
+      <p class="eyebrow">Admin</p>
+      <h1>{auth.status === 503 ? 'Admin is not set up yet' : 'Admin access is required'}</h1>
+      <p class="admin__lede">
+        {auth.status === 503
+          ? 'Cloudflare Access is not configured for this environment, so admin is closed.'
+          : 'Sign in through Cloudflare Access to open admin.'}
+      </p>
+      <p class="admin-denied__reason">Reference: <code>{auth.reason}</code></p>
+      <p class="admin-denied__links"><a class="button" href="/">Back to store</a></p>
+    </div>
+  ) : (
+    <div class="shell page admin">
+      <header class="admin__head">
+        <p class="eyebrow">Store admin</p>
+        <h1>Orders</h1>
+        <p class="admin__lede">
+          Review incoming orders, update their status after contacting the customer on WhatsApp, and
+          switch variant availability. This page is private and not indexed.
+        </p>
+      </header>
+
+      <nav class="admin__jump" aria-label="Admin sections">
+        <a href="#admin-orders">Orders ({orders.length})</a>
+        <a href="#admin-availability">Availability</a>
+      </nav>
+
+      <section id="admin-orders" class="admin-section" aria-labelledby="admin-orders-title">
+        <div class="admin-section__head">
+          <h2 id="admin-orders-title">Orders</h2>
+          <p class="admin-section__hint">Newest first, up to 100. Statuses are saved immediately.</p>
+        </div>
+
+        {loadError ? (
+          <div class="admin-empty" role="alert">
+            <h3>Orders could not be loaded</h3>
+            <p>The database did not answer. Reload this page to try again.</p>
+          </div>
+        ) : orders.length === 0 ? (
+          <div class="admin-empty">
+            <h3>No orders yet</h3>
+            <p>Orders sent from checkout will appear here with the customer’s contact details.</p>
+          </div>
+        ) : (
+          <div class="admin-orders">
+            {orders.map((order) => (
+              <article class="admin-order" data-admin-order={order.id} data-order-number={order.orderNumber}>
+                <header class="admin-order__head">
+                  <div>
+                    <h3>
+                      <a href={`/o/${order.token}`} target="_blank" rel="noopener">{order.orderNumber}</a>
+                    </h3>
+                    <p class="admin-order__time">{formatOrderDate(order.createdAt)}</p>
+                  </div>
+                  <div class="admin-order__total">
+                    <span class="price">{formatPaise(order.totalPaise)}</span>
+                    <span class="admin-order__count">
+                      {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+                </header>
+
+                <div class="admin-order__grid">
+                  <div class="admin-order__contact">
+                    <h4>Customer</h4>
+                    <dl>
+                      <div><dt>Name</dt><dd>{order.customerName}</dd></div>
+                      <div>
+                        <dt>Phone</dt>
+                        <dd>
+                          <a href={`https://wa.me/91${order.customerPhone}`} target="_blank" rel="noopener">
+                            {order.customerPhone}
+                          </a>
+                        </dd>
+                      </div>
+                      <div><dt>PIN code</dt><dd>{order.customerPin}</dd></div>
+                      {order.customerNote && (
+                        <div><dt>Note</dt><dd class="admin-order__note">{order.customerNote}</dd></div>
+                      )}
+                      {order.customerGstin && (
+                        <div><dt>GSTIN</dt><dd>{order.customerGstin}</dd></div>
+                      )}
+                    </dl>
+                  </div>
+
+                  <div class="admin-order__items">
+                    <h4>Items</h4>
+                    <ul>
+                      {order.items.map((item) => (
+                        <li>
+                          <span>
+                            <strong>{item.code}</strong>
+                            {' · '}
+                            {item.title}
+                            {item.finishLabel ? ` · ${item.finishLabel}` : ''}
+                          </span>
+                          <span class="admin-order__item-price">
+                            {item.quantity} × {formatPaise(item.unitPricePaise)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <footer class="admin-order__foot">
+                  <label for={`status-${order.id}`}>Status</label>
+                  <select
+                    class="input admin-status"
+                    id={`status-${order.id}`}
+                    data-status-select
+                    data-order-id={order.id}
+                    data-current={order.status}
+                  >
+                    {ORDER_STATUSES.map((status) => (
+                      <option value={status} selected={status === order.status}>
+                        {ADMIN_STATUS_LABELS[status]}
+                      </option>
+                    ))}
+                  </select>
+                  <p class="admin-feedback" data-status-feedback role="status" aria-live="polite"></p>
+                </footer>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section id="admin-availability" class="admin-section" aria-labelledby="admin-availability-title">
+        <div class="admin-section__head">
+          <h2 id="admin-availability-title">Variant availability</h2>
+          <p class="admin-section__hint">
+            Search by product code or name. When a variant is switched off, Add is hidden and the
+            product shows Check availability on WhatsApp. Unpublished products stay unorderable.
+          </p>
+        </div>
+
+        <form class="admin-search" id="variant-search-form" role="search">
+          <label for="variant-search">Search variants</label>
+          <div class="admin-search__row">
+            <input
+              class="input"
+              id="variant-search"
+              name="q"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="60"
+              placeholder="e.g. SC-1102 or basin mixer"
+              aria-describedby="variant-search-status"
+            />
+            <button class="button" type="submit">Search</button>
+          </div>
+        </form>
+        <p class="admin-feedback" id="variant-search-status" role="status" aria-live="polite">
+          Type at least two characters to search.
+        </p>
+        <p class="admin-feedback" id="variant-action-status" role="status" aria-live="polite"></p>
+        <ul class="admin-variants" id="variant-results"></ul>
+      </section>
+    </div>
+  )}
+</Base>
+
+<style>
+  .admin { max-width: 68rem; }
+
+  .admin__head { margin-block: var(--space-6) var(--space-5); max-width: 46rem; }
+
+  .admin h1, .admin-denied h1 {
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .admin__lede {
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    max-width: 58ch;
+  }
+
+  .admin__jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .admin__jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .admin__jump a:hover { border-color: var(--color-line-strong); }
+  }
+
+  .admin-section { margin-bottom: var(--space-12); scroll-margin-top: var(--space-6); }
+
+  .admin-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .admin-section__head h2 {
+    font-size: var(--text-md);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .admin-section__hint {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    max-width: 62ch;
+  }
+
+  .admin-empty {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-5);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  .admin-empty h3 { font-size: var(--text-md); }
+  .admin-empty p { font-size: var(--text-sm); color: var(--color-muted); max-width: 46ch; }
+
+  .admin-orders { display: grid; gap: var(--space-4); }
+
+  .admin-order {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: var(--space-5);
+  }
+
+  .admin-order__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .admin-order__head h3 { font-size: var(--text-md); font-weight: 600; letter-spacing: -0.01em; }
+
+  .admin-order__head h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-order__time { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .admin-order__total {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: end;
+    text-align: right;
+  }
+
+  .admin-order__total .price { font-size: var(--text-md); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .admin-order__count { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .admin-order__grid {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .admin-order__contact h4,
+  .admin-order__items h4 {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .admin-order__contact dl { display: grid; gap: var(--space-2); margin: 0; }
+
+  .admin-order__contact dl > div {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .admin-order__contact dt { color: var(--color-muted); }
+
+  .admin-order__contact dd { margin: 0; overflow-wrap: anywhere; }
+
+  .admin-order__contact dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.6rem;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-order__note { white-space: pre-wrap; }
+
+  .admin-order__items ul { list-style: none; display: grid; gap: var(--space-2); }
+
+  .admin-order__items li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .admin-order__items li > span:first-child { flex: 1 1 14rem; min-width: 0; }
+
+  .admin-order__item-price {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .admin-order__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .admin-order__foot label { font-size: var(--text-sm); font-weight: 600; }
+
+  .admin-status { width: auto; min-width: 12rem; }
+
+  .admin-feedback {
+    margin: 0;
+    min-height: 1.25em;
+    flex: 1 1 12rem;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .admin-feedback:empty { display: none; }
+  .admin-feedback[data-tone='error'] { color: var(--color-danger); }
+  .admin-feedback[data-tone='ok'] { color: var(--color-accent); }
+
+  .admin-search { display: grid; gap: var(--space-2); max-width: 40rem; }
+
+  .admin-search label { font-size: var(--text-sm); font-weight: 600; }
+
+  .admin-search__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  .admin-search__row .input { flex: 1 1 14rem; min-width: 0; }
+
+  #variant-search-status { margin-top: var(--space-2); }
+  #variant-action-status { margin-top: var(--space-1); }
+
+  .admin-variants { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+
+  /* Variant rows and toggles are added by client JS, so keep them global. */
+  .admin-variants :global(.admin-variant) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  .admin-variants :global(.admin-variant__main) { min-width: 0; flex: 1 1 16rem; display: grid; gap: 0.15rem; }
+
+  .admin-variants :global(.admin-variant__code) {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-variants :global(.admin-variant__status) {
+    display: inline-block;
+    margin-left: var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  .admin-variants :global(.admin-variant__status[data-published='false']) { color: var(--color-danger); }
+
+  .admin-variants :global(.admin-variant__title) { font-size: var(--text-xs); color: var(--color-muted); overflow-wrap: anywhere; }
+  .admin-variants :global(.admin-variant__meta) { font-size: var(--text-xs); color: var(--color-faint); overflow-wrap: anywhere; }
+
+  .admin-variants :global(.admin-toggle) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .admin-variants :global(.admin-toggle:disabled) { opacity: 0.55; cursor: wait; }
+  .admin-variants :global(.admin-toggle:focus-visible) { outline: none; box-shadow: var(--focus-ring); }
+
+  .admin-variants :global(.admin-toggle__track) {
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-subtle);
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .admin-variants :global(.admin-toggle__thumb) {
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--color-muted);
+    transition: transform var(--transition-fast), background var(--transition-fast);
+  }
+
+  .admin-variants :global(.admin-toggle[aria-checked='true']) { border-color: var(--color-ink); }
+
+  .admin-variants :global(.admin-toggle[aria-checked='true'] .admin-toggle__track) {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .admin-variants :global(.admin-toggle[aria-checked='true'] .admin-toggle__thumb) {
+    transform: translateX(1rem);
+    background: var(--color-surface);
+  }
+
+  .admin-denied { max-width: 44rem; }
+  .admin-denied__reason { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-faint); }
+  .admin-denied__reason code { font: inherit; letter-spacing: 0.04em; }
+  .admin-denied__links { margin-top: var(--space-6); }
+
+  @media (min-width: 48rem) {
+    .admin-order { padding: var(--space-6); }
+    .admin-order__grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--space-8); }
+  }
+</style>
+
+<script>
+  import { formatPaise } from '../lib/money';
+
+  interface AdminVariantRow {
+    variantId: number;
+    productId: number;
+    code: string;
+    title: string;
+    status: 'published' | 'unpublished';
+    finishLabel: string | null;
+    sizeLabel: string | null;
+    mrpPaise: number | null;
+    sellingPricePaise: number | null;
+    available: boolean;
+  }
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setFeedback(
+    element: HTMLElement | null,
+    message: string,
+    tone: 'muted' | 'ok' | 'error' = 'muted',
+  ): void {
+    if (!element) return;
+    element.textContent = message;
+    element.dataset.tone = tone;
+  }
+
+  /* ---------- Order status ---------- */
+
+  document.querySelectorAll<HTMLSelectElement>('[data-status-select]').forEach((select) => {
+    let current = select.dataset.current ?? select.value;
+
+    select.addEventListener('change', async () => {
+      const orderId = select.dataset.orderId ?? '';
+      const next = select.value;
+      const previous = current;
+      const feedback = select
+        .closest('[data-admin-order]')
+        ?.querySelector<HTMLElement>('[data-status-feedback]') ?? null;
+
+      select.disabled = true;
+      setFeedback(feedback, 'Saving…');
+
+      try {
+        const response = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ status: next }),
+        });
+        if (response.ok) {
+          current = next;
+          select.dataset.current = next;
+          setFeedback(feedback, 'Status saved.', 'ok');
+        } else if (response.status === 401 || response.status === 403) {
+          select.value = previous;
+          setFeedback(
+            feedback,
+            'Session expired or not allowed. Reload the page and sign in through Cloudflare Access.',
+            'error',
+          );
+        } else if (response.status === 503) {
+          select.value = previous;
+          setFeedback(feedback, 'Admin is not configured. Status was not saved.', 'error');
+        } else {
+          select.value = previous;
+          setFeedback(feedback, 'Could not save the status. Try again.', 'error');
+        }
+      } catch {
+        select.value = previous;
+        setFeedback(feedback, 'Connection problem. Status was not saved; try again.', 'error');
+      } finally {
+        select.disabled = false;
+      }
+    });
+  });
+
+  /* ---------- Variant availability ---------- */
+
+  const searchForm = document.getElementById('variant-search-form') as HTMLFormElement | null;
+  const searchInput = document.getElementById('variant-search') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('variant-results');
+  const searchStatus = document.getElementById('variant-search-status');
+  const actionStatus = document.getElementById('variant-action-status');
+
+  let searchSeq = 0;
+  let debounceTimer: number | null = null;
+
+  function variantRowHtml(variant: AdminVariantRow): string {
+    const price = variant.sellingPricePaise ?? variant.mrpPaise;
+    const meta = [
+      variant.finishLabel,
+      variant.sizeLabel,
+      price !== null ? formatPaise(price) : 'No price',
+    ].filter((value): value is string => Boolean(value));
+    return `<li class="admin-variant" data-variant-row data-variant-id="${variant.variantId}" data-code="${escapeHtml(variant.code)}" data-available="${variant.available ? 'true' : 'false'}">
+      <div class="admin-variant__main">
+        <p class="admin-variant__code">${escapeHtml(variant.code)}<span class="admin-variant__status" data-published="${variant.status === 'published' ? 'true' : 'false'}">${variant.status === 'published' ? 'Published' : 'Unpublished'}</span></p>
+        <p class="admin-variant__title">${escapeHtml(variant.title)}</p>
+        <p class="admin-variant__meta">${escapeHtml(meta.join(' · '))}</p>
+      </div>
+      <button
+        class="admin-toggle"
+        type="button"
+        role="switch"
+        aria-checked="${variant.available ? 'true' : 'false'}"
+        aria-label="Available to order: ${escapeHtml(variant.code)}"
+        data-variant-toggle
+      >
+        <span class="admin-toggle__track" aria-hidden="true"><span class="admin-toggle__thumb"></span></span>
+        <span data-variant-toggle-label>${variant.available ? 'Available' : 'Unavailable'}</span>
+      </button>
+    </li>`;
+  }
+
+  function clearResults(): void {
+    if (resultsEl) resultsEl.innerHTML = '';
+  }
+
+  async function runSearch(query: string): Promise<void> {
+    const trimmed = query.trim();
+    const seq = ++searchSeq;
+    if (trimmed.length < 2) {
+      clearResults();
+      setFeedback(searchStatus, 'Type at least two characters to search.');
+      return;
+    }
+
+    setFeedback(searchStatus, 'Searching…');
+    try {
+      const response = await fetch(
+        `/api/admin/variants/search?q=${encodeURIComponent(trimmed)}`,
+        { headers: { accept: 'application/json' } },
+      );
+      if (seq !== searchSeq) return;
+
+      if (response.status === 401 || response.status === 403) {
+        clearResults();
+        setFeedback(
+          searchStatus,
+          'Session expired or not allowed. Reload the page and sign in through Cloudflare Access.',
+          'error',
+        );
+        return;
+      }
+      if (response.status === 503) {
+        clearResults();
+        setFeedback(searchStatus, 'Admin is not configured.', 'error');
+        return;
+      }
+      if (!response.ok) throw new Error(`Search failed with ${response.status}`);
+
+      const data = (await response.json()) as { variants?: AdminVariantRow[] };
+      const variants = data.variants ?? [];
+      if (resultsEl) {
+        resultsEl.innerHTML = variants.map((variant) => variantRowHtml(variant)).join('');
+      }
+      setFeedback(
+        searchStatus,
+        variants.length === 0
+          ? `No variants match “${trimmed}”.`
+          : `${variants.length} ${variants.length === 1 ? 'variant' : 'variants'} found.`,
+      );
+    } catch {
+      if (seq !== searchSeq) return;
+      clearResults();
+      setFeedback(searchStatus, 'Could not search variants. Check your connection and try again.', 'error');
+    }
+  }
+
+  searchForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    void runSearch(searchInput?.value ?? '');
+  });
+
+  searchInput?.addEventListener('input', () => {
+    if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => {
+      debounceTimer = null;
+      void runSearch(searchInput.value);
+    }, 300);
+  });
+
+  resultsEl?.addEventListener('click', async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-variant-toggle]');
+    if (!button || button.disabled) return;
+    const row = button.closest<HTMLElement>('[data-variant-row]');
+    const variantId = Number.parseInt(row?.dataset.variantId ?? '', 10);
+    if (!row || !Number.isInteger(variantId) || variantId <= 0) return;
+
+    const code = row.dataset.code ?? 'Variant';
+    const next = row.dataset.available !== 'true';
+    const label = button.querySelector<HTMLElement>('[data-variant-toggle-label]');
+
+    button.disabled = true;
+    setFeedback(actionStatus, 'Saving availability…');
+
+    try {
+      const response = await fetch(
+        `/api/admin/variants/${encodeURIComponent(String(variantId))}/availability`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ available: next }),
+        },
+      );
+      if (response.ok) {
+        row.dataset.available = String(next);
+        button.setAttribute('aria-checked', String(next));
+        if (label) label.textContent = next ? 'Available' : 'Unavailable';
+        setFeedback(
+          actionStatus,
+          next
+            ? `${code} is available. Add is shown again.`
+            : `${code} is unavailable. Add is hidden and Check availability is shown.`,
+          'ok',
+        );
+      } else if (response.status === 401 || response.status === 403) {
+        setFeedback(
+          actionStatus,
+          'Session expired or not allowed. Reload the page and sign in through Cloudflare Access.',
+          'error',
+        );
+      } else if (response.status === 503) {
+        setFeedback(actionStatus, 'Admin is not configured. Availability was not saved.', 'error');
+      } else {
+        setFeedback(actionStatus, `Could not change availability for ${code}. Try again.`, 'error');
+      }
+    } catch {
+      setFeedback(actionStatus, `Connection problem. Availability for ${code} was not saved.`, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

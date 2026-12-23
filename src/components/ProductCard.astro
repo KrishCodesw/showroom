@@ -1,16 +1,20 @@
 ---
 import { displayName } from '../lib/catalogue/helpers';
 import { resolveFinish } from '../lib/catalogue/finishes';
+import { publicConfig } from '../lib/config';
+import { buildWhatsappUrl } from '../lib/whatsapp';
 
 interface Product {
   code: string;
   slug: string;
+  variantId: number;
   title: string;
   categoryName: string;
   finishLabel: string | null;
   finishCode: string | null;
   sizeLabel: string | null;
   priceText: string;
+  effectivePricePaise?: number | null;
   available: boolean;
   imageUrl: string | null;
   imageWidth: number | null;
@@ -32,6 +36,10 @@ const isHero = product.imageKind === 'hero';
 const naturalWidth = product.imageWidth ?? 800;
 const detail = [product.finishLabel, product.sizeLabel].filter(Boolean).join(' · ');
 const finish = resolveFinish(product.finishCode, product.finishLabel);
+
+const productUrl = `${publicConfig.siteUrl}/p/${product.slug}`;
+const enquiryMessage = `Hi ${publicConfig.storeName}, I would like to check availability for ${product.code}${product.finishLabel ? ` (${product.finishLabel})` : ''}. ${productUrl}`;
+const checkAvailabilityHref = buildWhatsappUrl(publicConfig.storeWhatsapp, enquiryMessage);
 ---
 
 <article class="product-card" {...rest}>
@@ -69,13 +77,35 @@ const finish = resolveFinish(product.finishCode, product.finishLabel);
   </a>
 
   <div class="product-card__foot">
-    <p class="product-card__price price">{product.priceText}</p>
-    {product.available ? (
-      <button class="button button--quiet product-card__action" type="button">Add</button>
-    ) : (
-      <a class="button button--quiet product-card__action" href={`/p/${product.slug}`}>Check</a>
-    )}
+    <p class="product-card__price price" data-slot-price>{product.priceText}</p>
+    <div
+      class="product-card__cart"
+      data-cart-slot="card"
+      data-variant-id={String(product.variantId)}
+      data-slug={product.slug}
+      data-code={product.code}
+      data-title={name}
+      data-finish={product.finishLabel ?? product.finishCode ?? ''}
+      data-size={product.sizeLabel ?? ''}
+      data-price-paise={product.effectivePricePaise ? String(product.effectivePricePaise) : ''}
+      data-image={product.imageUrl ?? ''}
+      data-image-width={product.imageWidth ? String(product.imageWidth) : ''}
+      data-image-height={product.imageHeight ? String(product.imageHeight) : ''}
+      data-available={String(product.available)}
+    >
+      <button class="button button--quiet product-card__action" type="button" data-cart-add hidden={!product.available}>Add</button>
+      <a
+        class="button button--quiet product-card__action"
+        href={checkAvailabilityHref}
+        rel="noopener"
+        data-cart-check
+        hidden={product.available}
+      >Check availability</a>
+      <div class="stepper stepper--card" data-cart-stepper hidden role="group" aria-label={`Quantity of ${product.code}`}>
+        <button type="button" data-cart-dec aria-label={`Decrease quantity of ${product.code}`}>−</button>
+        <span class="stepper__value" data-cart-qty aria-live="polite">1</span>
+        <button type="button" data-cart-inc aria-label={`Increase quantity of ${product.code}`}>+</button>
+      </div>
+    </div>
   </div>
 </article>
-
-

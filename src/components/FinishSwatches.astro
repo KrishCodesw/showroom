@@ -1,9 +1,11 @@
 ---
 import { resolveFinish } from '../lib/catalogue/finishes';
+import { displayName } from '../lib/catalogue/helpers';
 
 interface FamilyProduct {
   code: string;
   slug: string;
+  variantId: number;
   title: string;
   finishLabel: string | null;
   finishCode: string | null;
@@ -61,10 +63,13 @@ function optionLabel(product: FamilyProduct, index: number): string {
           class:list={['finish-swatch', { 'is-selected': isSelected }]}
           type="button"
           data-slug={product.slug}
+          data-variant-id={String(product.variantId)}
           data-code={product.code}
+          data-title={displayName(product.title, product.code, product.finishLabel, product.sizeLabel)}
           data-finish={label}
           data-size={product.sizeLabel ?? ''}
           data-price={product.priceText}
+          data-price-paise={product.effectivePricePaise !== null ? String(product.effectivePricePaise) : ''}
           data-image={product.imageUrl ?? ''}
           data-image-width={String(product.imageWidth ?? 0)}
           data-image-height={String(product.imageHeight ?? 0)}
@@ -160,10 +165,13 @@ function optionLabel(product: FamilyProduct, index: number): string {
     button.addEventListener('click', () => {
       const detail = {
         slug: button.dataset.slug ?? '',
+        variantId: Number.parseInt(button.dataset.variantId ?? '', 10),
         code: button.dataset.code ?? '',
         finish: button.dataset.finish ?? '',
         size: button.dataset.size ?? '',
         price: button.dataset.price ?? '',
+        pricePaise: Number.parseInt(button.dataset.pricePaise ?? '', 10),
+        title: button.dataset.title ?? '',
         image: button.dataset.image ?? '',
         imageWidth: Number.parseInt(button.dataset.imageWidth ?? '0', 10),
         imageHeight: Number.parseInt(button.dataset.imageHeight ?? '0', 10),

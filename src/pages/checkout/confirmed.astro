@@ -1,0 +1,415 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import { publicConfig } from '../../lib/config';
+
+const storeName = publicConfig.storeName;
+const replyHours = publicConfig.storeReplyHours;
+const whatsappDisplay = `+${publicConfig.storeWhatsapp}`;
+const whatsappLink = `https://wa.me/${publicConfig.storeWhatsapp}`;
+---
+
+<Base
+  title={`Order saved — ${storeName}`}
+  description="Your order is saved. Continue on WhatsApp to send the item list to the team."
+  noindex
+  showCart={false}
+  cartBar={false}
+>
+  <div class="shell page confirm">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="/">{storeName}</a></li>
+        <li><a href="/checkout">Checkout</a></li>
+        <li aria-current="page">Order saved</li>
+      </ol>
+    </nav>
+
+    <section id="confirm-panel" aria-labelledby="confirm-title" hidden>
+      <p class="eyebrow">Order saved</p>
+      <h1 id="confirm-title">Send your order on WhatsApp</h1>
+      <p class="confirm__lede" id="confirm-lede">
+        Your order is saved. WhatsApp opens in this tab with the message ready — press send there
+        so the team receives it.
+      </p>
+
+      <div class="confirm__card">
+        <dl class="confirm__meta">
+          <div>
+            <dt>Order number</dt>
+            <dd id="confirm-number" class="price"></dd>
+          </div>
+          <div>
+            <dt>Total</dt>
+            <dd id="confirm-total" class="price"></dd>
+          </div>
+          <div>
+            <dt>Items</dt>
+            <dd id="confirm-count"></dd>
+          </div>
+        </dl>
+
+        <div class="confirm__actions">
+          <a class="button" id="confirm-whatsapp" href="#" rel="noopener">Open WhatsApp</a>
+          <button class="button button--quiet" type="button" id="confirm-copy">Copy message</button>
+        </div>
+
+        <p class="confirm__status" id="confirm-status" role="status" aria-live="polite"></p>
+        <p class="confirm__fallback" id="confirm-fallback" hidden>
+          WhatsApp may not have opened. Use “Open WhatsApp” above, or copy the message and send it
+          to us.
+        </p>
+
+        <div class="confirm__message">
+          <h2>Message to send</h2>
+          <pre id="confirm-message" tabindex="0"></pre>
+        </div>
+
+        <p class="confirm__links">
+          <a id="confirm-order-link" href="#">View saved order</a>
+          <span aria-hidden="true">·</span>
+          <a href="/">Back to store</a>
+        </p>
+      </div>
+
+      <p class="confirm__fine">
+        A saved order is not a confirmed sale. The team checks availability and shipping on
+        WhatsApp and confirms the final price before any payment. The team may contact you on the
+        number you gave. Reply hours: {replyHours}. WhatsApp:
+        <a href={whatsappLink} rel="noopener">{whatsappDisplay}</a>.
+      </p>
+    </section>
+
+    <section id="confirm-missing" aria-labelledby="confirm-missing-title" hidden>
+      <p class="eyebrow">Order confirmation</p>
+      <h1 id="confirm-missing-title">No recent order to show</h1>
+      <p class="confirm__lede">
+        Your saved order details are not on this device. If you already opened WhatsApp, check the
+        message there. Otherwise, your cart is saved on this device and you can check out again.
+      </p>
+      <div class="confirm__actions confirm__actions--missing">
+        <a class="button" href="/checkout">Go to checkout</a>
+        <a class="button button--quiet" href="/">Back to store</a>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="confirm__fine">
+        This page needs JavaScript to show your saved order. Check WhatsApp for the order message,
+        or return to the store.
+      </p>
+    </noscript>
+  </div>
+</Base>
+
+<style>
+  .confirm { max-width: 48rem; }
+
+  .confirm .eyebrow { margin-top: var(--space-6); }
+
+  .confirm h1 {
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    max-width: 22ch;
+  }
+
+  .confirm__lede {
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-6);
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    max-width: 52ch;
+  }
+
+  .confirm__card {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  .confirm__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .confirm__meta > div:first-child { grid-column: 1 / -1; }
+
+  .confirm__meta dt {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .confirm__meta dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .confirm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .confirm__actions--missing { margin-top: var(--space-6); }
+
+  .confirm__status {
+    min-height: 1em;
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .confirm__status:empty { display: none; }
+  .confirm__status[data-tone='error'] { color: var(--color-danger); }
+
+  .confirm__fallback {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 2px solid var(--color-danger);
+    background: var(--color-subtle);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .confirm__message { display: grid; gap: var(--space-2); }
+
+  .confirm__message h2 {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .confirm__message pre {
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-line);
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 16rem;
+    overflow-y: auto;
+  }
+
+  .confirm__message pre:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  .confirm__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-faint);
+  }
+
+  .confirm__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .confirm__fine {
+    margin-top: var(--space-5);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--color-muted);
+    max-width: 60ch;
+  }
+
+  .confirm__fine a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 40rem) {
+    .confirm__card { padding: var(--space-6); }
+    .confirm__meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .confirm__meta > div:first-child { grid-column: auto; }
+  }
+</style>
+
+<script>
+  import { clearCart } from '../../lib/cart/store';
+  import {
+    clearCheckoutDraft,
+    clearCheckoutKey,
+    readLastOrder,
+    writeLastOrder,
+    type StoredLastOrder,
+  } from '../../lib/checkout-storage';
+  import { formatPaise } from '../../lib/money';
+
+  const panel = document.getElementById('confirm-panel');
+  const missing = document.getElementById('confirm-missing');
+  const numberEl = document.getElementById('confirm-number');
+  const totalEl = document.getElementById('confirm-total');
+  const countEl = document.getElementById('confirm-count');
+  const whatsappEl = document.getElementById('confirm-whatsapp') as HTMLAnchorElement | null;
+  const orderLinkEl = document.getElementById('confirm-order-link') as HTMLAnchorElement | null;
+  const messageEl = document.getElementById('confirm-message');
+  const copyButton = document.getElementById('confirm-copy') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('confirm-status');
+  const fallbackEl = document.getElementById('confirm-fallback');
+  const ledeEl = document.getElementById('confirm-lede');
+
+  function showMissing(): void {
+    if (panel) panel.hidden = true;
+    if (missing) missing.hidden = false;
+  }
+
+  function showFallback(): void {
+    if (fallbackEl) fallbackEl.hidden = false;
+    if (ledeEl) {
+      ledeEl.textContent =
+        'Your order is saved. WhatsApp may not have opened automatically — use the button below to continue.';
+    }
+  }
+
+  function setStatus(message: string, tone: 'muted' | 'error' = 'muted'): void {
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.dataset.tone = tone;
+  }
+
+  function render(order: StoredLastOrder): void {
+    if (numberEl) numberEl.textContent = order.number;
+    if (totalEl) totalEl.textContent = formatPaise(order.totalPaise);
+    if (countEl) {
+      countEl.textContent = `${order.itemCount} ${order.itemCount === 1 ? 'item' : 'items'}`;
+    }
+    if (whatsappEl) whatsappEl.href = order.whatsappUrl;
+    if (orderLinkEl) orderLinkEl.href = order.url;
+    if (messageEl) messageEl.textContent = order.message;
+    if (panel) panel.hidden = false;
+    if (missing) missing.hidden = true;
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fall through to the textarea copy path.
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.left = '-9999px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      const legacyDocument = document as unknown as {
+        execCommand?: (commandId: string) => boolean;
+      };
+      const copied = legacyDocument.execCommand?.('copy') ?? false;
+      area.remove();
+      if (copied) return true;
+    } catch {
+      // Fall through to manual selection.
+    }
+    if (messageEl) {
+      const range = document.createRange();
+      range.selectNodeContents(messageEl);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    return false;
+  }
+
+  copyButton?.addEventListener('click', async () => {
+    const order = readLastOrder();
+    const text = order?.message ?? messageEl?.textContent ?? '';
+    if (!text) return;
+    const copied = await copyText(text);
+    if (copied) {
+      setStatus('Message copied. Paste it in WhatsApp if you like.');
+    } else {
+      setStatus('Could not copy automatically. The message is selected — press Copy.', 'error');
+    }
+  });
+
+  function initialise(): void {
+    let order = readLastOrder();
+    if (!order) {
+      showMissing();
+      return;
+    }
+
+    render(order);
+
+    // Consume the one-time flags before any navigation so the back button
+    // from WhatsApp lands on this confirmation instead of bouncing again.
+    const shouldClear = order.pendingClear === true;
+    const shouldOpen = order.autoOpen === true;
+    if (shouldClear || shouldOpen) {
+      const next: StoredLastOrder = { ...order, autoOpen: false, pendingClear: false };
+      try {
+        writeLastOrder(next);
+      } catch {
+        // Storage may be full or blocked; one-time flags still live in memory.
+      }
+      order = next;
+    }
+    if (shouldClear) {
+      // The cart stayed intact through checkout and the handoff; now that the
+      // confirmation page has been shown, empty it.
+      clearCart();
+      clearCheckoutDraft();
+      clearCheckoutKey();
+    }
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) showFallback();
+    });
+
+    if (shouldOpen) {
+      const whatsappUrl = order.whatsappUrl;
+      let handoffStarted = false;
+      window.setTimeout(() => {
+        if (handoffStarted) return;
+        handoffStarted = true;
+        window.location.assign(whatsappUrl);
+      }, 450);
+      // If the navigation is blocked or fails and this page stays on screen,
+      // offer the manual button and copy action.
+      window.setTimeout(() => {
+        if (!handoffStarted || document.visibilityState === 'visible') {
+          // When the page is still here after the attempt, show the fallback.
+          if (!document.hidden) showFallback();
+        }
+      }, 2600);
+    }
+  }
+
+  initialise();
+</script>

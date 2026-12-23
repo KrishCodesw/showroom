@@ -13,7 +13,8 @@ const { products, categories } = catalogueData as {
 
 // Compact tuple index: 0 slug, 1 code, 2 title, 3 categoryName, 4 categorySlug,
 // 5 finishLabel, 6 finishCode, 7 sizeLabel, 8 priceText, 9 available,
-// 10 imageUrl, 11 imageWidth, 12 imageHeight, 13 imageKind
+// 10 imageUrl, 11 imageWidth, 12 imageHeight, 13 imageKind,
+// 14 swatchKey, 15 variantId, 16 effectivePricePaise
 const searchIndex = products.map((product) => [
   product.slug,
   product.code,
@@ -30,7 +31,15 @@ const searchIndex = products.map((product) => [
   product.imageHeight ?? 0,
   product.imageKind ?? '',
   resolveFinish(product.finishCode, product.finishLabel).key,
+  product.variantId,
+  product.effectivePricePaise ?? 0,
 ]);
+
+const clientConfig = JSON.stringify({
+  storeName: publicConfig.storeName,
+  storeWhatsapp: publicConfig.storeWhatsapp,
+  siteUrl: publicConfig.siteUrl,
+});
 ---
 
 <Base
@@ -90,6 +99,7 @@ const searchIndex = products.map((product) => [
   </div>
 
   <script type="application/json" id="search-index" set:html={JSON.stringify(searchIndex)}></script>
+  <script type="application/json" id="search-config" set:html={clientConfig}></script>
 </Base>
 
 <style>
@@ -166,6 +176,8 @@ const searchIndex = products.map((product) => [
 </style>
 
 <script>
+  import { syncCartSlots } from '../lib/cart/client';
+
   type Entry = [
     slug: string,
     code: string,
@@ -182,6 +194,8 @@ const searchIndex = products.map((product) => [
     imageHeight: number,
     imageKind: string,
     swatchKey: string,
+    variantId: number,
+    pricePaise: number,
   ];
 
   const PAGE = 48;
@@ -192,6 +206,14 @@ const searchIndex = products.map((product) => [
     index = indexEl?.textContent ? (JSON.parse(indexEl.textContent) as Entry[]) : [];
   } catch {
     index = [];
+  }
+
+  const configEl = document.getElementById('search-config');
+  let storeConfig = { storeName: 'Bath Studio', storeWhatsapp: '', siteUrl: '' };
+  try {
+    if (configEl?.textContent) storeConfig = { ...storeConfig, ...JSON.parse(configEl.textContent) };
+  } catch {
+    // Keep safe defaults; Add still works, only the WhatsApp enquiry link loses its number.
   }
 
   const form = document.getElementById('search-form') as HTMLFormElement | null;
@@ -233,20 +255,18 @@ const searchIndex = products.map((product) => [
   }
 
   function cardHtml(entry: Entry): string {
-    const [slug, , title, categoryName, , finishLabel, finishCode, sizeLabel, priceText, available, imageUrl, imageWidth, imageHeight, imageKind, swatchKey] = entry;
-    void finishCode;
+    const [slug, code, title, categoryName, , finishLabel, finishCode, sizeLabel, priceText, available, imageUrl, imageWidth, imageHeight, imageKind, swatchKey, variantId, pricePaise] = entry;
     const name = cleanName(entry);
     const cover = imageKind === 'hero';
     const detail = [finishLabel, sizeLabel].filter(Boolean).join(' · ') || 'Finish not specified';
     const href = `/p/${encodeURIComponent(slug)}`;
+    const productUrl = `${storeConfig.siteUrl}${href}`;
+    const enquiryMessage = `Hi ${storeConfig.storeName}, I would like to check availability for ${code}${finishLabel ? ` (${finishLabel})` : ''}. ${productUrl}`;
+    const checkHref = `https://wa.me/${storeConfig.storeWhatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(enquiryMessage)}`;
 
     const media = imageUrl
       ? `<img src="${escapeHtml(imageUrl)}" alt="" width="${imageWidth || 800}" height="${imageHeight || 600}" loading="lazy" decoding="async"${cover ? '' : ` style="--img-max: ${imageWidth || 800}px"`}>`
       : `<svg class="product-card__placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><circle cx="12" cy="13" r="3"/></svg>`;
-
-    const action = available
-      ? `<button class="button button--quiet product-card__action" type="button">Add</button>`
-      : `<a class="button button--quiet product-card__action" href="${href}">Check</a>`;
 
     return `<article class="product-card">
       <a class="product-card__link" href="${href}" aria-label="${escapeHtml(title)}">
@@ -258,8 +278,27 @@ const searchIndex = products.map((product) => [
         </div>
       </a>
       <div class="product-card__foot">
-        <p class="product-card__price price">${escapeHtml(priceText)}</p>
-        ${action}
+        <p class="product-card__price price" data-slot-price>${escapeHtml(priceText)}</p>
+        <div class="product-card__cart" data-cart-slot="card"
+          data-variant-id="${variantId}"
+          data-slug="${escapeHtml(slug)}"
+          data-code="${escapeHtml(code)}"
+          data-title="${escapeHtml(name)}"
+          data-finish="${escapeHtml(finishLabel || finishCode || '')}"
+          data-size="${escapeHtml(sizeLabel || '')}"
+          data-price-paise="${pricePaise || ''}"
+          data-image="${escapeHtml(imageUrl || '')}"
+          data-image-width="${imageWidth || ''}"
+          data-image-height="${imageHeight || ''}"
+          data-available="${available ? 'true' : 'false'}">
+          <button class="button button--quiet product-card__action" type="button" data-cart-add${available ? '' : ' hidden'}>Add</button>
+          <a class="button button--quiet product-card__action" href="${checkHref}" rel="noopener" data-cart-check${available ? ' hidden' : ''}>Check availability</a>
+          <div class="stepper stepper--card" data-cart-stepper hidden role="group" aria-label="Quantity of ${escapeHtml(code)}">
+            <button type="button" data-cart-dec aria-label="Decrease quantity of ${escapeHtml(code)}">−</button>
+            <span class="stepper__value" data-cart-qty aria-live="polite">1</span>
+            <button type="button" data-cart-inc aria-label="Increase quantity of ${escapeHtml(code)}">+</button>
+          </div>
+        </div>
       </div>
     </article>`;
   }
@@ -268,6 +307,7 @@ const searchIndex = products.map((product) => [
     if (!resultsEl) return;
 
     resultsEl.innerHTML = currentMatches.slice(0, shown).map(cardHtml).join('');
+    syncCartSlots();
 
     if (countEl) {
       if (!currentQuery && !currentCategory) {

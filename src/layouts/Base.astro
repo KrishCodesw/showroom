@@ -2,15 +2,35 @@
 import '../styles/global.css';
 import { publicConfig } from '../lib/config';
 import catalogueData from '../data/catalogue/catalogue.json';
+import CartLayer from '../components/CartLayer.astro';
 
 interface Props {
   title: string;
   description?: string;
   /** Set on pages where the header should not highlight a category. */
   currentCategory?: string;
+  /** Keep transactional pages out of search indexes and skip the canonical link. */
+  noindex?: boolean;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  /** Hide cart UI and header cart button on the private order page. */
+  showCart?: boolean;
+  /** Hide the phone sticky cart bar where the page already owns the bottom area. */
+  cartBar?: boolean;
 }
 
-const { title, description, currentCategory } = Astro.props;
+const {
+  title,
+  description,
+  currentCategory,
+  noindex = false,
+  ogTitle,
+  ogDescription,
+  ogImage,
+  showCart = true,
+  cartBar = true,
+} = Astro.props;
 
 const categories = catalogueData.categories as Array<{
   slug: string;
@@ -21,6 +41,8 @@ const categories = catalogueData.categories as Array<{
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonical = `${publicConfig.siteUrl}${path === '/' ? '' : path}`;
 const storeLabel = publicConfig.storeName;
+const socialTitle = ogTitle ?? title;
+const socialDescription = ogDescription ?? description;
 ---
 
 <!doctype html>
@@ -30,15 +52,20 @@ const storeLabel = publicConfig.storeName;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={canonical} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
     <meta name="theme-color" content="#f6f4ef" />
     <meta property="og:site_name" content={storeLabel} />
-    <meta property="og:title" content={title} />
-    {description && <meta property="og:description" content={description} />}
+    <meta property="og:title" content={socialTitle} />
+    {socialDescription && <meta property="og:description" content={socialDescription} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
   </head>
-  <body>
+  <body data-cart-bar={cartBar ? 'on' : 'off'}>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <header class="site-header">
@@ -68,11 +95,31 @@ const storeLabel = publicConfig.storeName;
             </svg>
             <span class="visually-hidden">Search</span>
           </a>
+
+          {showCart && (
+            <button
+              class="icon-button cart-open"
+              type="button"
+              id="cart-open"
+              data-cart-open
+              aria-controls="cart-sheet"
+              aria-expanded="false"
+              aria-label="Open cart, empty"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M5 8h14l-1 12H6L5 8z" stroke-linejoin="round" />
+                <path d="M9 8V6.5a3 3 0 016 0V8" />
+              </svg>
+              <span class="cart-open__count" data-cart-count hidden>0</span>
+            </button>
+          )}
+
           <button
             class="icon-button site-menu-toggle"
             type="button"
             aria-expanded="false"
             aria-controls="mobile-nav"
+            aria-label="Menu"
             id="menu-toggle"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -142,7 +189,13 @@ const storeLabel = publicConfig.storeName;
       </div>
     </footer>
 
+    {showCart && <CartLayer />}
+
     <script>
+      import { initCart } from '../lib/cart/client';
+
+      initCart();
+
       const toggle = document.getElementById('menu-toggle');
       const panel = document.getElementById('mobile-nav');
 

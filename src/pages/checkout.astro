@@ -1,0 +1,918 @@
+---
+export const prerender = true;
+import Base from '../layouts/Base.astro';
+import { publicConfig } from '../lib/config';
+
+const storeName = publicConfig.storeName;
+const replyHours = publicConfig.storeReplyHours;
+const whatsappDisplay = `+${publicConfig.storeWhatsapp}`;
+const whatsappLink = `https://wa.me/${publicConfig.storeWhatsapp}`;
+---
+
+<Base
+  title={`Checkout — ${storeName}`}
+  description="Review your list, add contact details and send the order on WhatsApp. No online payment."
+  noindex
+  cartBar={false}
+>
+  <div class="shell page checkout">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="/">{storeName}</a></li>
+        <li aria-current="page">Checkout</li>
+      </ol>
+    </nav>
+
+    <header class="checkout__head">
+      <h1>Checkout</h1>
+      <p class="checkout__lede">
+        Review your list, add contact details, and send the order on WhatsApp. No payment
+        is taken on this site.
+      </p>
+    </header>
+
+    <div class="checkout__layout">
+      <section class="checkout__summary" aria-labelledby="summary-title">
+        <div class="checkout__panel">
+          <div class="checkout__panel-head">
+            <h2 id="summary-title">Your list <span class="checkout__count" id="checkout-count"></span></h2>
+            <button class="checkout__edit" type="button" data-cart-open>Edit cart</button>
+          </div>
+
+          <div class="checkout__empty" id="checkout-empty" hidden>
+            <h3>Your cart is empty</h3>
+            <p>Add fittings you are considering and they will appear here.</p>
+            <a class="button button--quiet" href="/#categories">Browse categories</a>
+          </div>
+
+          <ul class="checkout-lines" id="checkout-lines"></ul>
+
+          <div class="checkout__summary-foot" id="checkout-summary-foot">
+            <p class="checkout__status" id="checkout-revalidate" role="status" aria-live="polite"></p>
+            <div class="checkout__subtotal">
+              <span>Subtotal</span>
+              <span class="price" id="checkout-total">₹0</span>
+            </div>
+            <p class="checkout__note">
+              Shipping and taxes are not added here. The team confirms availability, shipping
+              and the final price on WhatsApp before any payment.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="checkout__form-col" id="checkout-form-panel" aria-labelledby="form-title">
+        <div class="checkout__panel">
+          <div class="checkout__panel-head">
+            <h2 id="form-title">Contact details</h2>
+          </div>
+
+          <form class="checkout__form" id="checkout-form" novalidate>
+            <div class="field">
+              <label for="checkout-name">Full name</label>
+              <input
+                class="input"
+                id="checkout-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                maxlength="80"
+                required
+                aria-describedby="error-name"
+              />
+              <p class="field__error" id="error-name" data-error-for="name" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="checkout-phone">Mobile number</label>
+              <input
+                class="input"
+                id="checkout-phone"
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                maxlength="20"
+                placeholder="10-digit mobile number"
+                required
+                aria-describedby="hint-phone error-phone"
+              />
+              <p class="field__hint" id="hint-phone">
+                We may contact you on this number on WhatsApp or by phone about this order.
+              </p>
+              <p class="field__error" id="error-phone" data-error-for="phone" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="checkout-pin">PIN code</label>
+              <input
+                class="input"
+                id="checkout-pin"
+                name="pin"
+                type="text"
+                inputmode="numeric"
+                autocomplete="postal-code"
+                maxlength="6"
+                placeholder="6-digit PIN code"
+                required
+                aria-describedby="hint-pin error-pin"
+              />
+              <p class="field__hint" id="hint-pin">Used to check delivery availability.</p>
+              <p class="field__error" id="error-pin" data-error-for="pin" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="checkout-note">Note <span class="field__optional">Optional</span></label>
+              <textarea
+                class="input checkout__textarea"
+                id="checkout-note"
+                name="note"
+                rows="3"
+                maxlength="500"
+                placeholder="Sizes, finishes or a question for the team"
+                aria-describedby="error-note"
+              ></textarea>
+              <p class="field__error" id="error-note" data-error-for="note" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="checkout-gstin">GSTIN <span class="field__optional">Optional</span></label>
+              <input
+                class="input checkout__gstin"
+                id="checkout-gstin"
+                name="gstin"
+                type="text"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                maxlength="15"
+                placeholder="15-character GSTIN"
+                aria-describedby="hint-gstin error-gstin"
+              />
+              <p class="field__hint" id="hint-gstin">For a business invoice. Leave blank if not needed.</p>
+              <p class="field__error" id="error-gstin" data-error-for="gstin" hidden></p>
+            </div>
+
+            <div class="checkout__notice" id="checkout-price-change" role="alert" hidden>
+              <h3>Some prices have changed</h3>
+              <p>
+                Confirm the updated prices before sending your order. Nothing has been saved
+                yet.
+              </p>
+              <ul class="checkout__changes" id="checkout-price-changes"></ul>
+            </div>
+
+            <div class="checkout__alert" id="checkout-form-error" role="alert" tabindex="-1" hidden></div>
+
+            <p class="checkout__problem" id="checkout-unavailable" hidden>
+              Some items are unavailable. Remove them from your list to send the order.
+            </p>
+
+            <button class="button button--block checkout__submit" id="checkout-submit" type="submit">
+              Send order on WhatsApp
+            </button>
+
+            <p class="checkout__fine">
+              Sending this saves your order and opens WhatsApp in this tab with the order link
+              and item codes. The team may contact you on this number. Availability, shipping
+              and the final price are confirmed before payment. Reply hours: {replyHours}.
+              WhatsApp: <a href={whatsappLink} rel="noopener">{whatsappDisplay}</a>.
+            </p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .checkout__head { margin-block: var(--space-6) var(--space-8); max-width: 44rem; }
+
+  .checkout__head h1 {
+    font-size: var(--text-lg);
+    letter-spacing: -0.03em;
+  }
+
+  .checkout__lede {
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    max-width: 48ch;
+  }
+
+  .checkout__layout { display: grid; gap: var(--space-6); align-items: start; }
+
+  .checkout__panel {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: var(--space-5);
+  }
+
+  .checkout__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .checkout__panel-head h2 {
+    font-size: var(--text-md);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .checkout__count { color: var(--color-muted); font-weight: 500; }
+
+  .checkout__edit {
+    min-height: 2.75rem;
+    padding-inline: var(--space-2);
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .checkout__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding-block: var(--space-8);
+  }
+
+  .checkout__empty h3 { font-size: var(--text-md); }
+  .checkout__empty p { font-size: var(--text-sm); color: var(--color-muted); max-width: 36ch; }
+
+  .checkout-lines { list-style: none; }
+
+  /* Cart lines are rendered by client JS, so these selectors stay global. */
+  .checkout-lines :global(.checkout-line) {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .checkout-lines :global(.checkout-line:first-child) { padding-top: 0; }
+
+  .checkout-lines :global(.checkout-line__media) {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    align-self: start;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    background: var(--color-subtle);
+  }
+
+  .checkout-lines :global(.checkout-line__media img) {
+    position: absolute;
+    inset: var(--space-1);
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: min(calc(100% - 2 * var(--space-1)), var(--img-max, 100%));
+    max-height: calc(100% - 2 * var(--space-1));
+    object-fit: contain;
+  }
+
+  .checkout-lines :global(.checkout-line__media .cart-line__placeholder) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-line-strong);
+  }
+
+  .checkout-lines :global(.checkout-line__main) { display: grid; gap: var(--space-1); min-width: 0; }
+
+  .checkout-lines :global(.checkout-line__top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .checkout-lines :global(.checkout-line__title) {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .checkout-lines :global(.checkout-line__total) { font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+  .checkout-lines :global(.checkout-line__meta) { font-size: var(--text-xs); color: var(--color-muted); overflow-wrap: anywhere; }
+  .checkout-lines :global(.checkout-line__qty) { font-size: var(--text-xs); color: var(--color-faint); font-variant-numeric: tabular-nums; }
+  .checkout-lines :global(.checkout-line__warn) { font-size: var(--text-xs); color: var(--color-danger); }
+
+  .checkout-lines :global(.checkout-line__remove) {
+    justify-self: start;
+    min-height: 2.75rem;
+    margin-inline-start: calc(var(--space-2) * -1);
+    padding-inline: var(--space-2);
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .checkout__summary-foot {
+    display: grid;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .checkout__status { font-size: var(--text-xs); color: var(--color-muted); }
+  .checkout__status:empty { display: none; }
+
+  .checkout__subtotal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .checkout__note { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .checkout__form { display: grid; gap: var(--space-5); }
+
+  .checkout__textarea { min-height: 5rem; padding-block: var(--space-3); resize: vertical; }
+
+  .checkout__gstin { text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .field__hint { font-size: var(--text-xs); color: var(--color-muted); }
+  .field__error { font-size: var(--text-xs); color: var(--color-danger); }
+
+  .field__optional {
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--color-faint);
+    text-transform: none;
+  }
+
+  .checkout__notice,
+  .checkout__alert {
+    padding: var(--space-4);
+    border: 1px solid var(--color-danger);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .checkout__notice { border-color: var(--color-line-strong); }
+  .checkout__notice h3 { font-size: var(--text-sm); margin-bottom: var(--space-2); }
+  .checkout__notice p { color: var(--color-muted); font-size: var(--text-xs); margin-bottom: var(--space-3); }
+  .checkout__alert:focus { outline: none; box-shadow: var(--focus-ring); }
+
+  .checkout__changes { display: grid; gap: var(--space-2); list-style: none; font-size: var(--text-sm); }
+  .checkout__changes :global(li) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  .checkout__changes :global(code) { font-family: inherit; font-weight: 600; }
+  .checkout__changes :global(s) { color: var(--color-muted); }
+  .checkout__changes :global(strong) { font-variant-numeric: tabular-nums; }
+
+  .checkout__problem { font-size: var(--text-xs); color: var(--color-danger); }
+
+  .checkout__fine {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    line-height: 1.55;
+  }
+
+  .checkout__fine a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .checkout__submit[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+  @media (min-width: 40rem) {
+    .checkout__panel { padding: var(--space-6); }
+  }
+
+  @media (min-width: 64rem) {
+    .checkout__layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-8);
+    }
+
+    .checkout__form-col { order: 1; }
+    .checkout__summary { order: 2; position: sticky; top: var(--space-6); }
+  }
+</style>
+
+<script>
+  import { revalidateCart } from '../lib/cart/client';
+  import {
+    applyLiveUpdates,
+    getCartCount,
+    getCartItems,
+    removeFromCart,
+    subscribeCart,
+    type CartItem,
+  } from '../lib/cart/store';
+  import {
+    validateCustomer,
+    type CustomerDraft,
+    type CustomerField,
+  } from '../lib/contact';
+  import { formatPaise } from '../lib/money';
+  import {
+    CHECKOUT_DRAFT_KEY,
+    CHECKOUT_KEY_STORAGE,
+    clearCheckoutDraft,
+    writeLastOrder,
+  } from '../lib/checkout-storage';
+
+  interface ApiPriceChange {
+    variantId: number;
+    code: string;
+    title: string;
+    previousPricePaise: number;
+    currentPricePaise: number;
+  }
+
+  interface ApiUnavailable {
+    variantId: number;
+    code: string | null;
+    title: string | null;
+    reason: string;
+  }
+
+  const form = document.getElementById('checkout-form') as HTMLFormElement | null;
+  const formPanel = document.getElementById('checkout-form-panel');
+  const linesEl = document.getElementById('checkout-lines');
+  const emptyEl = document.getElementById('checkout-empty');
+  const footEl = document.getElementById('checkout-summary-foot');
+  const countEl = document.getElementById('checkout-count');
+  const totalEl = document.getElementById('checkout-total');
+  const revalidateEl = document.getElementById('checkout-revalidate');
+  const submitButton = document.getElementById('checkout-submit') as HTMLButtonElement | null;
+  const alertEl = document.getElementById('checkout-form-error');
+  const unavailableEl = document.getElementById('checkout-unavailable');
+  const priceNotice = document.getElementById('checkout-price-change');
+  const priceChangesEl = document.getElementById('checkout-price-changes');
+
+  const fields: Record<CustomerField, HTMLInputElement | HTMLTextAreaElement | null> = {
+    name: document.getElementById('checkout-name') as HTMLInputElement | null,
+    phone: document.getElementById('checkout-phone') as HTMLInputElement | null,
+    pin: document.getElementById('checkout-pin') as HTMLInputElement | null,
+    note: document.getElementById('checkout-note') as HTMLTextAreaElement | null,
+    gstin: document.getElementById('checkout-gstin') as HTMLInputElement | null,
+  };
+
+  let submitting = false;
+  let priceConfirmPending = false;
+  let priceNoticeSignature: string | null = null;
+
+  function cartPricingSignature(): string {
+    return JSON.stringify(
+      getCartItems().map((item) => [item.variantId, item.quantity, item.pricePaise]),
+    );
+  }
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function currentDraft(): CustomerDraft {
+    return {
+      name: fields.name?.value ?? '',
+      phone: fields.phone?.value ?? '',
+      pin: fields.pin?.value ?? '',
+      note: fields.note?.value ?? '',
+      gstin: fields.gstin?.value ?? '',
+    };
+  }
+
+  function readDraft(): CustomerDraft | null {
+    try {
+      const raw = window.sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<CustomerDraft>;
+      return {
+        name: typeof parsed.name === 'string' ? parsed.name : '',
+        phone: typeof parsed.phone === 'string' ? parsed.phone : '',
+        pin: typeof parsed.pin === 'string' ? parsed.pin : '',
+        note: typeof parsed.note === 'string' ? parsed.note : '',
+        gstin: typeof parsed.gstin === 'string' ? parsed.gstin : '',
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function saveDraft(): void {
+    try {
+      window.sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(currentDraft()));
+    } catch {
+      // Session storage may be unavailable; the form still works for this page view.
+    }
+  }
+
+  function writeDraftIntoFields(draft: CustomerDraft): void {
+    for (const key of Object.keys(fields) as CustomerField[]) {
+      const input = fields[key];
+      if (input) input.value = draft[key];
+    }
+  }
+
+  function setFieldError(field: CustomerField, message: string | null): void {
+    const error = document.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+    const input = fields[field];
+    if (error) {
+      error.textContent = message ?? '';
+      error.hidden = !message;
+    }
+    if (input) {
+      if (message) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function clearFieldErrors(): void {
+    (Object.keys(fields) as CustomerField[]).forEach((field) => setFieldError(field, null));
+  }
+
+  function showAlert(message: string, focus = false): void {
+    if (!alertEl) return;
+    alertEl.textContent = message;
+    alertEl.hidden = false;
+    if (focus) alertEl.focus();
+  }
+
+  function clearAlert(): void {
+    if (!alertEl) return;
+    alertEl.textContent = '';
+    alertEl.hidden = true;
+  }
+
+  function submitLabel(): string {
+    return priceConfirmPending ? 'Confirm updated prices and send order' : 'Send order on WhatsApp';
+  }
+
+  function syncButton(): void {
+    if (!submitButton) return;
+    const hasUnavailable = getCartItems().some((item) => !item.available);
+    submitButton.disabled = submitting || hasUnavailable;
+    submitButton.textContent = submitting
+      ? 'Saving your order…'
+      : submitLabel();
+    submitButton.setAttribute('aria-busy', String(submitting));
+    if (unavailableEl) unavailableEl.hidden = !hasUnavailable;
+  }
+
+  function itemImageHtml(item: CartItem): string {
+    if (item.imageUrl) {
+      const max = item.imageWidth ? ` style="--img-max: ${item.imageWidth}px"` : '';
+      return `<img src="${escapeHtml(item.imageUrl)}" alt="" width="${item.imageWidth ?? 800}" height="${item.imageHeight ?? 600}" loading="lazy" decoding="async"${max}>`;
+    }
+    return '<svg class="cart-line__placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><circle cx="12" cy="13" r="3"/></svg>';
+  }
+
+  function lineHtml(item: CartItem): string {
+    const meta = [item.code, item.finish, item.size].filter((value): value is string => Boolean(value));
+    const slug = encodeURIComponent(item.slug);
+    return `<li class="checkout-line" data-checkout-line data-variant-id="${item.variantId}">
+      <div class="checkout-line__media">${itemImageHtml(item)}</div>
+      <div class="checkout-line__main">
+        <div class="checkout-line__top">
+          <a class="checkout-line__title" href="/p/${slug}">${escapeHtml(item.title)}</a>
+          <p class="checkout-line__total price">${escapeHtml(formatPaise(item.pricePaise * item.quantity))}</p>
+        </div>
+        <p class="checkout-line__meta">${escapeHtml(meta.join(' · '))}</p>
+        <p class="checkout-line__qty">${item.quantity} × ${escapeHtml(formatPaise(item.pricePaise))}</p>
+        ${item.available ? '' : '<p class="checkout-line__warn">Currently unavailable. Remove it to send your order.</p>'}
+        ${item.available ? '' : `<button class="checkout-line__remove" type="button" data-checkout-remove aria-label="Remove ${escapeHtml(item.code)} from cart">Remove</button>`}
+      </div>
+    </li>`;
+  }
+
+  function renderSummary(): void {
+    const items = getCartItems();
+    const count = getCartCount(items);
+    const total = items.reduce((sum, item) => sum + item.pricePaise * item.quantity, 0);
+
+    if (linesEl) linesEl.innerHTML = items.map(lineHtml).join('');
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+    if (footEl) footEl.hidden = items.length === 0;
+    if (formPanel) formPanel.hidden = items.length === 0;
+    if (countEl) countEl.textContent = count === 0 ? '' : `(${count} ${count === 1 ? 'item' : 'items'})`;
+    if (totalEl) totalEl.textContent = formatPaise(total);
+    syncButton();
+  }
+
+  function showPriceChanges(changes: ApiPriceChange[]): void {
+    if (priceChangesEl) {
+      priceChangesEl.innerHTML = changes
+        .map((change) => {
+          const label = change.code || change.title;
+          return `<li><code>${escapeHtml(label)}</code><span>was <s>${escapeHtml(formatPaise(change.previousPricePaise))}</s> &rarr; <strong>${escapeHtml(formatPaise(change.currentPricePaise))}</strong></span></li>`;
+        })
+        .join('');
+    }
+    if (priceNotice) priceNotice.hidden = false;
+    priceConfirmPending = true;
+    priceNoticeSignature = cartPricingSignature();
+    syncButton();
+  }
+
+  function unavailableMessage(items: ApiUnavailable[]): string {
+    const names = items
+      .map((item) => item.code ?? item.title ?? 'An item')
+      .filter((value, index, list) => list.indexOf(value) === index);
+    return `Some items are no longer available (${names.join(', ')}). Remove them from your list and try again.`;
+  }
+
+  function fingerprintFor(customer: unknown): string {
+    const items = getCartItems().map((item) => [item.variantId, item.quantity, item.pricePaise]);
+    return JSON.stringify({ items, customer });
+  }
+
+  function idempotencyKeyFor(fingerprint: string): string {
+    try {
+      const raw = window.sessionStorage.getItem(CHECKOUT_KEY_STORAGE);
+      if (raw) {
+        const stored = JSON.parse(raw) as { fingerprint?: string; key?: string };
+        if (stored.fingerprint === fingerprint && typeof stored.key === 'string' && stored.key.length >= 8) {
+          return stored.key;
+        }
+      }
+    } catch {
+      // Fall through to a fresh key.
+    }
+    const key =
+      typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `key-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    try {
+      window.sessionStorage.setItem(CHECKOUT_KEY_STORAGE, JSON.stringify({ fingerprint, key }));
+    } catch {
+      // A fresh key still protects double taps in this page view via retry reuse below.
+    }
+    return key;
+  }
+
+  let activeKey: { fingerprint: string; key: string } | null = null;
+
+  function getSubmissionKey(fingerprint: string): string {
+    if (activeKey && activeKey.fingerprint === fingerprint) return activeKey.key;
+    const key = idempotencyKeyFor(fingerprint);
+    activeKey = { fingerprint, key };
+    return key;
+  }
+
+  function focusFirstInvalid(errors: Partial<Record<CustomerField, string>>): void {
+    const order: CustomerField[] = ['name', 'phone', 'pin', 'note', 'gstin'];
+    for (const field of order) {
+      if (!errors[field]) continue;
+      fields[field]?.focus();
+      return;
+    }
+  }
+
+  async function refreshLive(): Promise<void> {
+    if (getCartItems().length === 0) {
+      if (revalidateEl) revalidateEl.textContent = '';
+      renderSummary();
+      return;
+    }
+    if (revalidateEl) revalidateEl.textContent = 'Checking live prices and availability…';
+    const result = await revalidateCart();
+    if (!revalidateEl) return;
+    if (!result.ok) {
+      revalidateEl.textContent = 'Live prices could not be checked. We will check them again when you send the order.';
+    } else if (getCartItems().some((item) => !item.available)) {
+      revalidateEl.textContent = 'Some items are no longer available. Remove them to send your order.';
+    } else if (result.priceChanged > 0) {
+      revalidateEl.textContent = 'Prices were updated from the live catalogue.';
+    } else if (result.availabilityChanged > 0) {
+      revalidateEl.textContent = 'Availability updated.';
+    } else {
+      revalidateEl.textContent = '';
+    }
+  }
+
+  async function submitOrder(): Promise<void> {
+    if (submitting) return;
+    clearAlert();
+
+    const items = getCartItems();
+    if (items.length === 0) {
+      renderSummary();
+      return;
+    }
+    if (items.some((item) => !item.available)) {
+      showAlert('Some items are unavailable. Remove them from your list to send the order.', true);
+      return;
+    }
+
+    const validation = validateCustomer(currentDraft());
+    clearFieldErrors();
+    if (!validation.ok) {
+      for (const field of Object.keys(validation.errors) as CustomerField[]) {
+        setFieldError(field, validation.errors[field] ?? null);
+      }
+      showAlert('Check the highlighted fields and try again.', true);
+      focusFirstInvalid(validation.errors);
+      return;
+    }
+
+    const fingerprint = fingerprintFor(validation.value);
+    const key = getSubmissionKey(fingerprint);
+    submitting = true;
+    syncButton();
+
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': key,
+        },
+        body: JSON.stringify({
+          items: items.map((item) => ({
+            variantId: item.variantId,
+            quantity: item.quantity,
+            expectedPricePaise: item.pricePaise,
+          })),
+          customer: validation.value,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+
+      if (response.ok && data && typeof data.order === 'object' && data.order !== null) {
+        const order = data.order as {
+          number: string;
+          token: string;
+          url: string;
+          status: string;
+          totalPaise: number;
+          itemCount: number;
+          createdAt: string;
+        };
+        if (typeof data.whatsappUrl !== 'string' || typeof data.message !== 'string') {
+          throw new Error('Malformed order response');
+        }
+        const lastOrder = {
+          ...order,
+          whatsappUrl: data.whatsappUrl,
+          message: data.message,
+          autoOpen: true,
+          pendingClear: true,
+          savedAt: Date.now(),
+        };
+        try {
+          writeLastOrder(lastOrder);
+          clearCheckoutDraft();
+        } catch {
+          // Local storage may be blocked; confirmation page still needs it, so surface an error.
+          throw new Error('Could not store the saved order for the confirmation page');
+        }
+        // Keep the retry/key until the confirmation page has actually been shown,
+        // so a failed navigation can only replay this order, never duplicate it.
+        window.location.assign('/checkout/confirmed');
+        return;
+      }
+
+      if (response.status === 409 && data?.error === 'price_changed' && Array.isArray(data.changes)) {
+        const changes = data.changes as ApiPriceChange[];
+        applyLiveUpdates(
+          changes.map((change) => ({
+            variantId: change.variantId,
+            available: true,
+            pricePaise: change.currentPricePaise,
+          })),
+        );
+        showPriceChanges(changes);
+        clearAlert();
+        return;
+      }
+
+      if (response.status === 409 && data?.error === 'items_unavailable' && Array.isArray(data.items)) {
+        const unavailable = data.items as ApiUnavailable[];
+        applyLiveUpdates(
+          unavailable.map((item) => ({ variantId: item.variantId, available: false, pricePaise: null })),
+        );
+        showAlert(unavailableMessage(unavailable), true);
+        return;
+      }
+
+      if (response.status === 400 && Array.isArray(data?.issues)) {
+        const issues = data.issues as Array<{ path?: string; message?: string }>;
+        let mapped = false;
+        for (const issue of issues) {
+          const field = issue.path?.replace(/^customer\./, '') as CustomerField | undefined;
+          if (field && field in fields) {
+            setFieldError(field, issue.message ?? 'Check this field.');
+            mapped = true;
+          }
+        }
+        showAlert(
+          mapped
+            ? 'Check the highlighted fields and try again.'
+            : 'Your order could not be read. Check your cart and try again.',
+          true,
+        );
+        return;
+      }
+
+      if (response.status === 429) {
+        const seconds = typeof data?.retryAfterSeconds === 'number' ? data.retryAfterSeconds : 60;
+        const wait = seconds >= 60 ? `${Math.ceil(seconds / 60)} minute${seconds > 60 ? 's' : ''}` : `${seconds} seconds`;
+        showAlert(`Too many order attempts. Please wait ${wait} and try again.`, true);
+        return;
+      }
+
+      showAlert(
+        'We could not save your order. Your cart is still saved — check your connection and try again.',
+        true,
+      );
+    } catch {
+      showAlert(
+        'We could not save your order. Your cart is still saved — check your connection and try again.',
+        true,
+      );
+    } finally {
+      submitting = false;
+      syncButton();
+    }
+  }
+
+  function initCheckout(): void {
+    if (!form) return;
+
+    const draft = readDraft();
+    if (draft) writeDraftIntoFields(draft);
+
+    for (const field of Object.keys(fields) as CustomerField[]) {
+      const input = fields[field];
+      if (!input) continue;
+      input.addEventListener('input', () => {
+        saveDraft();
+        setFieldError(field, null);
+        if (alertEl && !alertEl.hidden && !document.querySelector('[data-error-for]:not([hidden])')) {
+          clearAlert();
+        }
+      });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void submitOrder();
+    });
+
+    linesEl?.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLElement>('[data-checkout-remove]');
+      if (!button) return;
+      const line = button.closest<HTMLElement>('[data-checkout-line]');
+      const variantId = Number.parseInt(line?.dataset.variantId ?? '', 10);
+      if (!Number.isInteger(variantId) || variantId <= 0) return;
+      removeFromCart(variantId);
+      // Changed prices were already applied to the cart when the server replied,
+      // so continuing with the updated list is safe after an item is removed.
+      priceConfirmPending = false;
+      priceNoticeSignature = null;
+      if (priceNotice) priceNotice.hidden = true;
+      clearAlert();
+      syncButton();
+    });
+
+    subscribeCart(() => {
+      if (priceNoticeSignature !== null && cartPricingSignature() !== priceNoticeSignature) {
+        // The customer changed the cart after a price-change notice; the
+        // updated prices no longer match what they were asked to confirm.
+        priceNoticeSignature = null;
+        priceConfirmPending = false;
+        if (priceNotice) priceNotice.hidden = true;
+      }
+      renderSummary();
+    });
+
+    window.addEventListener('online', () => {
+      void refreshLive();
+    });
+
+    renderSummary();
+    void refreshLive();
+  }
+
+  initCheckout();
+</script>

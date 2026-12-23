@@ -1,0 +1,56 @@
+---
+---
+
+<div id="cart-root" data-cart-root>
+  <div class="cart-bar" id="cart-bar" hidden>
+    <div class="shell cart-bar__inner">
+      <p class="cart-bar__summary">
+        <span id="cart-bar-count">0 items</span>
+        <span class="cart-bar__total price" id="cart-bar-total">₹0</span>
+      </p>
+      <button class="button cart-bar__open" type="button" data-cart-open aria-controls="cart-sheet">View cart</button>
+    </div>
+  </div>
+
+  <div class="cart-backdrop" id="cart-backdrop" hidden></div>
+
+  <aside
+    class="cart-sheet"
+    id="cart-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-title"
+    data-open="false"
+    tabindex="-1"
+  >
+    <div class="cart-sheet__head">
+      <h2 id="cart-title">Your cart <span class="cart-sheet__count" id="cart-title-count"></span></h2>
+      <button class="cart-sheet__close" type="button" id="cart-close">Close</button>
+    </div>
+
+    <div class="cart-sheet__body" id="cart-body">
+      <ul class="cart-lines" id="cart-lines"></ul>
+      <div class="cart-empty" id="cart-empty" hidden>
+        <h3>Your cart is empty</h3>
+        <p>
+          Add the fittings you are considering and send the list on WhatsApp. Nothing is
+          charged on this site.
+        </p>
+        <a class="button button--quiet" href="/#categories">Browse categories</a>
+      </div>
+    </div>
+
+    <div class="cart-sheet__foot" id="cart-foot" hidden>
+      <div class="cart-subtotal">
+        <span>Subtotal</span>
+        <span class="price" id="cart-subtotal">₹0</span>
+      </div>
+      <p class="cart-note">
+        Shipping and availability are confirmed before payment. No online payment.
+      </p>
+      <p class="cart-status" id="cart-status" role="status" aria-live="polite"></p>
+      <a class="button button--block" id="cart-checkout" href="/checkout">Proceed to checkout</a>
+      <p class="cart-problem" id="cart-problem" hidden>Remove unavailable items to continue.</p>
+    </div>
+  </aside>
+</div>

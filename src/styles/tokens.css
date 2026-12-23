@@ -215,7 +215,11 @@
 
 .stepper button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-.stepper input {
+.stepper input,
+.stepper__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 2.75rem;
   min-height: 2.75rem;
   padding: 0;
@@ -225,8 +229,12 @@
   color: var(--color-ink);
   text-align: center;
   font: 600 var(--text-sm) / 1 'Instrument Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
 }
+
+.stepper input:focus-visible,
+.stepper__value:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 .stepper input::-webkit-outer-spin-button,
 .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

@@ -1,0 +1,154 @@
+import { parseConfig } from '../lib/config';
+import {
+  accessFailureStatus,
+  getAccessConfig,
+  getAccessToken,
+  verifyAccessJwt,
+  type AccessFailureReason,
+} from '../lib/auth/access';
+
+export type AdminAuthResult =
+  | { ok: true }
+  | { ok: false; status: 401 | 403 | 503; reason: AccessFailureReason };
+
+type EnvLike = Record<string, unknown> | undefined;
+
+/**
+ * Verifies the Cloudflare Access JWT for an admin request. Used by the Worker
+ * gate on /admin and by the /api/admin routes. Fails closed when Access is not
+ * configured for the environment.
+ */
+export async function authenticateAdmin(
+  request: Request,
+  env: EnvLike,
+): Promise<AdminAuthResult> {
+  let config;
+  try {
+    config = parseConfig((env ?? {}) as Record<string, string | undefined>);
+  } catch {
+    return { ok: false, status: 503, reason: 'not_configured' };
+  }
+
+  const access = getAccessConfig({
+    ACCESS_TEAM_DOMAIN: config.accessTeamDomain,
+    ACCESS_AUD: config.accessAud,
+  });
+  const token = getAccessToken(request.headers);
+
+  let result;
+  try {
+    result = await verifyAccessJwt(token, access);
+  } catch (error) {
+    console.error('Access verification error:', error);
+    result = { ok: false, reason: 'jwks_unavailable' } as const;
+  }
+
+  if (result.ok) return { ok: true };
+  return {
+    ok: false,
+    status: accessFailureStatus(result.reason),
+    reason: result.reason,
+  };
+}
+
+/**
+ * Same-origin check for admin state-changing requests. Browsers send Origin
+ * on POST; requests without one (CLI, tests) rely on the Access JWT instead.
+ * If Sec-Fetch-Site is present it must be same-origin/same-site/none.
+ */
+export function isAdminOriginAllowed(request: Request, siteUrl: string): boolean {
+  const headers = request.headers;
+  const origin = headers.get('origin');
+  if (origin !== null) {
+    try {
+      const originUrl = new URL(origin).origin;
+      const requestOrigin = new URL(request.url).origin;
+      let siteOrigin = '';
+      try {
+        siteOrigin = new URL(siteUrl).origin;
+      } catch {
+        siteOrigin = '';
+      }
+      return originUrl === requestOrigin || (siteOrigin !== '' && originUrl === siteOrigin);
+    } catch {
+      return false;
+    }
+  }
+
+  const fetchSite = headers.get('sec-fetch-site');
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'same-site' && fetchSite !== 'none') {
+    return false;
+  }
+  return true;
+}
+
+export function renderAdminDeniedPage(status: 401 | 403 | 503, reason: string): string {
+  const heading =
+    status === 503 ? 'Admin is not set up yet' : 'Admin access is required';
+  const detail =
+    status === 503
+      ? 'Cloudflare Access is not configured for this environment, so admin is closed.'
+      : status === 403
+        ? 'Cloudflare Access could not confirm that you are allowed into admin.'
+        : 'Sign in through Cloudflare Access to open admin.';
+  const code = reason.replace(/[^a-z_]/g, '');
+  return `<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin access | Bath Studio</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: #f6f4ef;
+        color: #171614;
+        font: 400 16px/1.55 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main { width: min(32rem, 100%); border-top: 2px solid #171614; padding-top: 1.5rem; }
+      p { margin: 0; }
+      .eyebrow {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #6a665e;
+        margin-bottom: 0.75rem;
+      }
+      h1 { margin: 0 0 0.75rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.025em; }
+      .detail { color: #6a665e; max-width: 44ch; }
+      .reason { margin-top: 1rem; font-size: 0.75rem; color: #918b80; }
+      .reason code { font: inherit; letter-spacing: 0.04em; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        margin-top: 1.5rem;
+        padding: 0 1.25rem;
+        background: #171614;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+      a:focus-visible { outline: 2px solid #1f3d35; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main data-admin-denied data-reason="${code}">
+      <p class="eyebrow">Admin</p>
+      <h1>${heading}</h1>
+      <p class="detail">${detail}</p>
+      <p class="reason">Reference: <code>${code}</code></p>
+      <a href="/">Back to store</a>
+    </main>
+  </body>
+</html>`;
+}
