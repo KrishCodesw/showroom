@@ -1,8 +1,28 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const BASE_URL = 'http://localhost:4321';
-const STORE_WHATSAPP = '910000000000';
 const CART_KEY = 'bath-studio.cart.v1';
+
+/** Reads the WhatsApp number configured for the local dev server from `.env`. */
+function configuredWhatsapp(): string {
+  for (const file of ['.env', '.env.example']) {
+    try {
+      const text = readFileSync(join(process.cwd(), file), 'utf8');
+      const match = /^STORE_WHATSAPP\s*=\s*"?([0-9+\s().-]+)"?\s*$/m.exec(text);
+      if (match) {
+        const digits = match[1]!.replace(/[^0-9]/g, '');
+        if (/^\d{10,15}$/.test(digits)) return digits;
+      }
+    } catch {
+      // Try the next file.
+    }
+  }
+  throw new Error('STORE_WHATSAPP is not configured in .env or .env.example');
+}
+
+const STORE_WHATSAPP = configuredWhatsapp();
 
 function formatPaise(paise: number): string {
   return `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;

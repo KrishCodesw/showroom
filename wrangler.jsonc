@@ -13,10 +13,10 @@
   },
   "vars": {
     "STORE_NAME": "Bath Studio",
-    "STORE_WHATSAPP": "910000000000",
+    "STORE_WHATSAPP": "918976040283",
     "STORE_REPLY_HOURS": "As per availability",
-    "PUBLIC_SITE_URL": "http://localhost:4321",
-    "ENVIRONMENT": "development",
+    "PUBLIC_SITE_URL": "https://bathware-store.krishjain-w.workers.dev",
+    "ENVIRONMENT": "staging",
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": "",
     "ORDER_RATE_LIMIT_MAX": "10",
@@ -26,7 +26,7 @@
     {
       "binding": "DB",
       "database_name": "bathware-store-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "b390e73f-5cf4-4584-9f15-7fa1ed165251",
       "migrations_dir": "migrations"
     }
   ],
