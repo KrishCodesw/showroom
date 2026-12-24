@@ -1,0 +1,39 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+---
+
+<ContentPage
+  title="Policies"
+  description="Privacy, terms, shipping and refund policies for Bath Studio."
+  eyebrow="Policies"
+  heading="Policies"
+  lede="How ordering, shipping, payments and personal details work at Bath Studio. Policy points still being checked with the team are marked clearly on each page."
+>
+  <ul class="link-index">
+    <li>
+      <a href="/privacy-policy">
+        <span class="link-index__title">Privacy Policy</span>
+        <span class="link-index__note">What we collect and who can see it</span>
+      </a>
+    </li>
+    <li>
+      <a href="/terms">
+        <span class="link-index__title">Terms &amp; Conditions</span>
+        <span class="link-index__note">Using the site, prices and order enquiries</span>
+      </a>
+    </li>
+    <li>
+      <a href="/shipping-policy">
+        <span class="link-index__title">Shipping Policy</span>
+        <span class="link-index__note">How shipping charges and delivery are confirmed</span>
+      </a>
+    </li>
+    <li>
+      <a href="/refund-policy">
+        <span class="link-index__title">Refund &amp; Returns Policy</span>
+        <span class="link-index__note">Cancellations, returns and refunds</span>
+      </a>
+    </li>
+  </ul>
+</ContentPage>

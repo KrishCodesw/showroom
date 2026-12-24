@@ -1,0 +1,127 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+---
+
+<ContentPage
+  title="FAQs"
+  description="Answers about ordering, finishes, pricing, availability and order links at Bath Studio."
+  eyebrow="Help"
+  heading="Frequently asked questions"
+  lede="How ordering, prices, finishes and the order link work on this site. For anything else, contact the team."
+>
+  <div class="prose">
+    <h2>Ordering</h2>
+    <div class="faq">
+      <details>
+        <summary>How do I place an order?</summary>
+        <div class="faq__answer">
+          <p>
+            Add items from a product card or product page, open the cart and go to checkout. Enter
+            your name, phone number and PIN code, plus a note or GSTIN if you have them, then press
+            “Send order on WhatsApp”. Your order is saved and WhatsApp opens in the same tab with
+            the order link and item codes ready to send.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>Do I pay on the website?</summary>
+        <div class="faq__answer">
+          <p>
+            No. There is no online payment on this site. The team confirms availability, shipping
+            and the final price on WhatsApp, then sends a payment link once you approve.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>What happens after I send the order?</summary>
+        <div class="faq__answer">
+          <p>
+            The team checks the items on your list and confirms availability, shipping and the
+            final price with you on WhatsApp. A saved order is not a confirmed sale until the team
+            confirms it with you.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>Can the price change?</summary>
+        <div class="faq__answer">
+          <p>
+            Prices are read live from the catalogue when checkout loads. If a price has changed
+            since you added an item, checkout shows the new price and asks you to confirm before
+            saving the order.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>How do I find a product by code?</summary>
+        <div class="faq__answer">
+          <p>
+            Use the search icon or <a href="/search">Search by SKU code</a> and type the code with
+            or without spaces or dashes — for example SC-1102 or sc 1102. You can also search by
+            name, finish or size.
+          </p>
+        </div>
+      </details>
+    </div>
+
+    <h2>Products and availability</h2>
+    <div class="faq">
+      <details>
+        <summary>Why are finishes listed separately?</summary>
+        <div class="faq__answer">
+          <p>
+            Each finish and size with its own code and price is its own listing, so the code on
+            your order matches the exact item. Swatches on a product card or product page switch
+            between the available variants of that model.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>Do you show stock counts?</summary>
+        <div class="faq__answer">
+          <p>
+            No. The catalogue does not show stock counts. Any published variant with a price can
+            be added to the cart, and the team confirms availability before payment. When a variant
+            is switched off, Add is hidden and you will see “Check availability” to ask on
+            WhatsApp.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>What is on the order page I share?</summary>
+        <div class="faq__answer">
+          <p>
+            The order link shows the order number, each item's photo, code, finish, quantity and
+            price, and the order total. It does not show your name, phone number, PIN code, note
+            or GSTIN, and the page is not indexed by search engines.
+          </p>
+        </div>
+      </details>
+    </div>
+
+    <h2>Details and privacy</h2>
+    <div class="faq">
+      <details>
+        <summary>What details do you collect?</summary>
+        <div class="faq__answer">
+          <p>
+            At checkout we collect your name, phone number, PIN code, optional note and optional
+            GSTIN, together with the items and quantities in your order. We use them to confirm and
+            fulfil the order, and the team may contact you on that number on WhatsApp or by phone.
+            Read the <a href="/privacy-policy">Privacy Policy</a> for more.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>Where is my cart stored?</summary>
+        <div class="faq__answer">
+          <p>
+            Your cart is kept in this browser so it survives a refresh. Your checkout draft stays
+            in the browser session until the order is sent.
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+</ContentPage>

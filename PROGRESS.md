@@ -179,3 +179,34 @@
 
 ### Next
 - User runs `npx wrangler secret put ADMIN_PASSWORD` (16+ characters, never shared in chat) to set the production staging secret, then live login/order/status/search/availability/sign-out is verified against `https://bathware-store.krishjain-w.workers.dev`.
+
+## Phase 5 — Hero refresh, shared footer and content pages (done, awaiting approval)
+
+### Done
+- Home hero only: new full-bleed right product image (`/images/products/sc-9822-blm.jpg`, SCUBA SC-9822 in black) blended into the warm ground with a left-to-right CSS mask; headline replaced with the approved two-line line "Designed to be seen. Specified to fit." The old subhead was removed and nothing was added in its place; no eyebrow, buttons added, fake claims, partner marks or social links. Headline size is capped so it stays two lines at 360, 390, 768, 1280 and 1920; the rest of the home page is unchanged.
+- Shared footer (`Base.astro`): five columns at desktop / two at tablet / stacked at phone — brand note, Shop categories, Company (Home, About Us, FAQs, Contact Us, Search by product code), Policies (Policies hub, Privacy Policy, Terms & Conditions, Shipping Policy, Refund & Returns Policy) and Contact (WhatsApp us, email `mailto:`, phone `tel:`, hours, address). No Blog link and no newsletter signup. Touch targets are at least 44px on coarse pointers; links wrap safely without horizontal overflow.
+- Contact config: `STORE_EMAIL=contact@bathkart.in`, `STORE_PHONE=+91 7700998513`, `STORE_ADDRESS=3rd floor, 1266, Road No.3, Motial Nagar No.1 Goregaon (w), Mumbai-400062`; `STORE_REPLY_HOURS` changed from the placeholder to `Mon-Fri, 11:00 am - 5:00 pm`. Added to `StoreConfig`, defaults, `publicConfig`/vite keys, `telHref()`, `.env.example`, local `.env`, `wrangler.jsonc` vars and updated `tests/unit/config.test.ts`.
+- New pre-rendered pages (`export const prerender = true`, shared `ContentPage.astro` shell with breadcrumb, title, lede, canonical and meta):
+  - `/about` — what the store lists (919 published products across 6 categories, with live category links/counts), photography notes, how ordering works.
+  - `/faqs` — native `<details>/<summary>` questions on ordering, payment, price changes, code search, finishes, availability, order page privacy and stored details.
+  - `/contact` — WhatsApp, phone, email, hours and address from config, plus links to code search and FAQs.
+  - `/policies` — hub linking to the four policy pages.
+  - `/privacy-policy`, `/terms`, `/shipping-policy`, `/refund-policy` — drafted from current site behaviour only; unknowns marked with a visible `Draft policy` note and `TO CONFIRM` markers.
+- Policy facts intentionally pending in `src/lib/policy-config.ts` (`null` → `PendingFact.astro` renders "To confirm"): effective date, shipping charges, coverage, delivery time and tracking; damage claim window; return window and conditions; refund timeline and method; jurisdiction; order-data retention period. No fees, windows or legal terms invented.
+- Original copy throughout; no Bathkart marketing copy, invented specs, warranty, delivery dates or testimonials.
+- Tests: new `tests/e2e/content-pages.test.ts` (14 behaviour/accessibility assertions + 24 screenshots at 360/768/1280) covering footer links and details, navigation from footer, contact methods, FAQ expand, policies hub, inline link spacing, status 200, titles, canonical URLs, draft markers and no horizontal overflow on every new page.
+- Screenshots: `reports/screenshots/phase5-{about,faqs,contact,policies,privacy-policy,terms,shipping-policy,refund-policy}-{360,768,1280}.png`; refreshed `reports/screenshots/r2-home-*.png` includes the new footer. Reviewed sampled screenshots at all three widths; layout, spacing and footer wrap are clean.
+
+### Checks (run on final tree)
+- `pnpm typecheck` — passed.
+- `pnpm lint` — passed.
+- `pnpm test` — 7 files, 86 tests passed (config tests updated for new contact fields and `telHref`).
+- `pnpm check` — 0 errors, 0 warnings, 0 hints.
+- `pnpm build` — passed; all eight new pages pre-rendered under `dist/client/`.
+- `npx playwright test` — 107 passed (including 38 new content-page tests; admin and catalogue suites pass with the local dev password set to 16+ chars). All new pages and footer checked at 360/768/1280 with zero horizontal overflow.
+
+### Open questions / confirmations needed (Phase 5)
+1. Policy facts still marked `TO CONFIRM` in `src/lib/policy-config.ts`: effective date; shipping charges, delivery coverage, delivery time and tracking; damage claim window; return window and conditions; refund timeline and method; governing law/jurisdiction; order-data retention. Fill each `null` with settled wording (or confirm drafting) before treating the policies as final. Local contact details are shown as supplied; the policy drafts are not legal advice.
+2. Confirm the contact details now shown site-wide are the correct ones for this store: `contact@bathkart.in`, `+91 7700998513`, `Mon-Fri, 11:00 am - 5:00 pm`, `3rd floor, 1266, Road No.3, Motial Nagar No.1 Goregaon (w), Mumbai-400062`.
+3. Blog and newsletter signup are deliberately omitted for now; tell me when to add them (and for newsletters, what consent/retention rules apply).
+4. The staging Worker was not redeployed in this phase; `wrangler.jsonc` carries the new contact vars but the live staging site will keep old reply hours/footer until the next deploy.

@@ -57,51 +57,46 @@ for (const category of categories) {
   }
 }
 
-const heroName = displayName(
-  heroProduct.title,
-  heroProduct.code,
-  heroProduct.finishLabel,
-  heroProduct.sizeLabel,
-);
+/** Editorial hero visual — real imported product photo, not a render. */
+const heroVisual =
+  products.find((product) => product.slug === 'scuba-sc-9822-blm') ?? heroProduct;
 
-const total = products.length;
+const heroVisualName = displayName(
+  heroVisual.title,
+  heroVisual.code,
+  heroVisual.finishLabel,
+  heroVisual.sizeLabel,
+);
 ---
 
 <Base
   title={`${publicConfig.storeName} — bathroom and kitchen fittings`}
   description="Basins, toilets, faucets, showers, kitchen fittings and drains. Real photographs, clear prices, and orders confirmed on WhatsApp."
 >
-  <section class="hero">
+  <section class="hero" aria-label="Featured fittings">
+    <figure class="hero__media">
+      <a href={`/p/${heroVisual.slug}`} aria-label={heroVisualName}>
+        <img
+          src={heroVisual.imageUrl ?? ''}
+          alt={heroVisual.alt}
+          width={heroVisual.imageWidth ?? 800}
+          height={heroVisual.imageHeight ?? 600}
+          loading="eager"
+          decoding="async"
+        />
+      </a>
+    </figure>
+
     <div class="shell hero__inner">
       <div class="hero__copy">
-        <p class="eyebrow">Bathroom &amp; kitchen fittings</p>
-        <h1>Bathroom and kitchen fittings.</h1>
-        <p class="hero__lede">
-          Basins, toilets, faucets, showers, kitchen fittings and drains. {total} items,
-          photographed and priced, with every finish and size listed.
-        </p>
+        <h1 class="hero__title">
+          Designed to be seen. Specified to fit.
+        </h1>
         <div class="hero__actions">
-          <a class="button" href="#categories">Browse categories</a>
-          <a class="button button--quiet" href="/search">Search a code</a>
+          <a class="button button--primary" href="#categories">Browse categories</a>
+          <a class="button button--outline" href="/search">Search by SKU code</a>
         </div>
       </div>
-
-      <figure class="hero__media">
-        <a class="hero__frame" href={`/p/${heroProduct.slug}`}>
-          <img
-            src={heroProduct.imageUrl ?? ''}
-            alt={heroProduct.alt}
-            width={heroProduct.imageWidth ?? 800}
-            height={heroProduct.imageHeight ?? 1000}
-            fetchpriority="high"
-            decoding="sync"
-          />
-        </a>
-        <figcaption class="hero__caption">
-          <span>{heroName}</span>
-          <span class="hero__price price">{heroProduct.priceText}</span>
-        </figcaption>
-      </figure>
     </div>
   </section>
 
@@ -168,70 +163,109 @@ const total = products.length;
 </Base>
 
 <style>
+  /* ---------- Hero ---------- */
+
   .hero {
+    position: relative;
+    min-height: 82vh;
+    display: flex;
+    align-items: center;
     border-bottom: 1px solid var(--color-line);
-    padding-block: var(--space-10) var(--space-12);
+    overflow: hidden;
+    padding-block: 0;
+  }
+
+  /* Full-bleed editorial photograph on the right, no frame, fading into the page. */
+  .hero__media {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 56%;
+    margin: 0;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 10%, #000 42%);
+    mask-image: linear-gradient(to right, transparent 10%, #000 42%);
+  }
+
+  .hero__media a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
   }
 
   .hero__inner {
-    display: grid;
-    gap: var(--space-10);
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    min-height: 82vh;
+    width: 100%;
   }
 
-  .hero__copy { max-width: 34rem; }
-
-  .hero h1 {
-    font-size: var(--text-xl);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-    margin-block: var(--space-4) var(--space-5);
+  .hero__copy {
+    max-width: 32rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
-  .hero__lede {
-    font-size: var(--text-md);
-    line-height: 1.55;
-    color: var(--color-muted);
-    max-width: 46ch;
+  .hero__title {
+    font-size: clamp(2.125rem, 1.55rem + 2.8vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+    margin: 0 0 var(--space-5) 0;
+    font-weight: 600;
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: var(--space-8);
   }
 
-  .hero__media { margin: 0; }
-
-  .hero__frame {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    padding: var(--space-6);
-    background: var(--color-subtle);
-    border: 1px solid var(--color-line);
-    overflow: hidden;
+  .button--primary {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-surface);
   }
 
-  .hero__frame img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+  .button--outline {
+    background: transparent;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
 
-  .hero__caption {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-top: var(--space-3);
-    font-size: var(--text-xs);
-    color: var(--color-muted);
+  @media (hover: hover) and (pointer: fine) {
+    .button--outline:hover { background: var(--color-subtle); border-color: var(--color-ink); }
   }
 
-  .hero__price { color: var(--color-ink); font-weight: 600; white-space: nowrap; }
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 63.999rem) {
+    .hero { display: block; min-height: auto; overflow: visible; }
+    .hero__media {
+      position: relative;
+      width: 100%;
+      height: 44vh;
+      min-height: 18rem;
+      -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+    }
+    .hero__inner {
+      min-height: auto;
+      padding-block: var(--space-10) var(--space-16);
+    }
+    .hero__copy { max-width: 36rem; }
+  }
 
   .section { padding-block: var(--space-12); }
   .section--last { padding-bottom: var(--space-20); }
@@ -312,17 +346,9 @@ const total = products.length;
   @media (min-width: 40rem) {
     .cat-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .hero__frame { aspect-ratio: 16 / 10; }
   }
 
   @media (min-width: 64rem) {
-    .hero { padding-block: var(--space-16) var(--space-20); }
-    .hero__inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-      gap: var(--space-16);
-      align-items: center;
-    }
-    .hero__frame { aspect-ratio: 4 / 5; padding: var(--space-8); }
     .cat-index { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .cat-index a {
       flex-direction: column;

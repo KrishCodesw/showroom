@@ -1,0 +1,58 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+import { publicConfig } from '../lib/config';
+import catalogueData from '../data/catalogue/catalogue.json';
+
+const categories = catalogueData.categories as Array<{
+  slug: string;
+  name: string;
+  productCount: number;
+}>;
+const totalPublished = categories.reduce((sum, category) => sum + category.productCount, 0);
+---
+
+<ContentPage
+  title="About Us"
+  description="What Bath Studio sells, how the catalogue is organised, and how orders are confirmed on WhatsApp."
+  eyebrow="About"
+  heading="A fittings catalogue built for specifying."
+  lede={`${publicConfig.storeName} is an online store for bathroom and kitchen fittings in India. The first brand is SCUBA, with ${totalPublished} published products across ${categories.length} categories.`}
+>
+  <div class="prose">
+    <h2>What we list</h2>
+    <p>
+      Each listing is a specific product with its own code, finish, size and price in INR.
+      Finishes and sizes are listed separately when they have their own code and price, so the
+      item on your list is the exact item the team checks.
+    </p>
+    <ul>
+      {categories.map((category) => (
+        <li>
+          <a href={`/c/${category.slug}`}>{category.name}</a> — {category.productCount} published
+          products
+        </li>
+      ))}
+    </ul>
+
+    <h2>Photographs and details</h2>
+    <p>
+      Product photographs come from the brand's catalogue. Low-resolution images are shown at a
+      size that keeps them honest rather than stretched into banners. Details are listed as
+      supplied; if something looks wrong on a listing, send the product code to the team before
+      ordering.
+    </p>
+
+    <h2>How ordering works</h2>
+    <p>
+      There is no online payment on this site and no account to create. Add what you need to the
+      cart, send the list on WhatsApp from checkout, and the team confirms availability, shipping
+      and the final price before sharing a payment link.
+    </p>
+    <p class="prose-links">
+      <a href="/#categories">Browse categories</a>{' '}
+      <a href="/faqs">Read the FAQs</a>{' '}
+      <a href="/contact">Contact the team</a>
+    </p>
+  </div>
+</ContentPage>

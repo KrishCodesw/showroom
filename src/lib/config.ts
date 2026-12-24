@@ -5,6 +5,9 @@ export interface StoreConfig {
   /** WhatsApp number in E.164 digits only (no +, spaces or dashes). */
   storeWhatsapp: string;
   storeReplyHours: string;
+  storeEmail: string;
+  storePhone: string;
+  storeAddress: string;
   siteUrl: string;
   environment: Environment;
 }
@@ -18,8 +21,11 @@ export interface ServerConfig extends StoreConfig {
 
 export const DEFAULT_SERVER_CONFIG: ServerConfig = {
   storeName: 'Bath Studio',
-  storeWhatsapp: '910000000000',
-  storeReplyHours: 'As per availability',
+  storeWhatsapp: '918976040283',
+  storeReplyHours: 'Mon-Fri, 11:00 am - 5:00 pm',
+  storeEmail: 'contact@scuba.in',
+  storePhone: '+91 8976040283',
+  storeAddress: 'Motial Nagar No.1 Goregaon (w), Mumbai-400062',
   siteUrl: 'http://localhost:4321',
   environment: 'development',
   orderRateLimitMax: 10,
@@ -51,6 +57,13 @@ export function normalizeWhatsappNumber(raw: string): string {
   return raw.replace(/[\s\-()+.]/g, '');
 }
 
+/** Builds a `tel:` link while keeping a leading + for international numbers. */
+export function telHref(phone: string): string {
+  const cleaned = phone.replace(/[^\d+]/g, '');
+  const plus = cleaned.startsWith('+') ? '+' : '';
+  return `tel:${plus}${cleaned.replace(/\+/g, '')}`;
+}
+
 export function parseConfig(source: EnvSource = {}): ServerConfig {
   const environmentRaw = read(source, 'ENVIRONMENT') ?? DEFAULT_SERVER_CONFIG.environment;
   if (environmentRaw !== 'development' && environmentRaw !== 'staging' && environmentRaw !== 'production') {
@@ -69,6 +82,9 @@ export function parseConfig(source: EnvSource = {}): ServerConfig {
     storeName: read(source, 'STORE_NAME') ?? DEFAULT_SERVER_CONFIG.storeName,
     storeWhatsapp,
     storeReplyHours: read(source, 'STORE_REPLY_HOURS') ?? DEFAULT_SERVER_CONFIG.storeReplyHours,
+    storeEmail: read(source, 'STORE_EMAIL') ?? DEFAULT_SERVER_CONFIG.storeEmail,
+    storePhone: read(source, 'STORE_PHONE') ?? DEFAULT_SERVER_CONFIG.storePhone,
+    storeAddress: read(source, 'STORE_ADDRESS') ?? DEFAULT_SERVER_CONFIG.storeAddress,
     siteUrl,
     environment: environmentRaw,
     orderRateLimitMax: readInt(source, 'ORDER_RATE_LIMIT_MAX', DEFAULT_SERVER_CONFIG.orderRateLimitMax),
@@ -87,6 +103,9 @@ export function toPublicConfig(config: ServerConfig): StoreConfig {
     storeName: config.storeName,
     storeWhatsapp: config.storeWhatsapp,
     storeReplyHours: config.storeReplyHours,
+    storeEmail: config.storeEmail,
+    storePhone: config.storePhone,
+    storeAddress: config.storeAddress,
     siteUrl: config.siteUrl,
     environment: config.environment,
   };
@@ -102,6 +121,9 @@ export function viteEnv(): EnvSource {
     STORE_NAME: env.STORE_NAME,
     STORE_WHATSAPP: env.STORE_WHATSAPP,
     STORE_REPLY_HOURS: env.STORE_REPLY_HOURS,
+    STORE_EMAIL: env.STORE_EMAIL,
+    STORE_PHONE: env.STORE_PHONE,
+    STORE_ADDRESS: env.STORE_ADDRESS,
     PUBLIC_SITE_URL: env.PUBLIC_SITE_URL,
     ENVIRONMENT: env.ENVIRONMENT,
     ORDER_RATE_LIMIT_MAX: env.ORDER_RATE_LIMIT_MAX,

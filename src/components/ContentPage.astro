@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { publicConfig } from '../lib/config';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  heading: string;
+  lede?: string;
+  draft?: boolean;
+}
+
+const { title, description, eyebrow, heading, lede, draft = false } = Astro.props;
+---
+
+<Base title={`${title} — ${publicConfig.storeName}`} description={description}>
+  <div class="shell">
+    <article class="content-page">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Home</a></li>
+          <li><span aria-current="page">{heading}</span></li>
+        </ol>
+      </nav>
+
+      <header class="content-page__head">
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{heading}</h1>
+        {lede && <p class="content-page__lede">{lede}</p>}
+        {draft && (
+          <p class="content-page__draft" role="note">
+            Draft policy. Points marked <span class="tbc">To confirm</span> are still being checked
+            with the team and are not final terms yet.
+          </p>
+        )}
+      </header>
+
+      <div class="content-page__body">
+        <slot />
+      </div>
+    </article>
+  </div>
+</Base>

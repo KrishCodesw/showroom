@@ -1,0 +1,62 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+import PendingFact from '../components/PendingFact.astro';
+import { POLICY_FACTS } from '../lib/policy-config';
+import { publicConfig, telHref } from '../lib/config';
+
+const whatsappHref = `https://wa.me/${publicConfig.storeWhatsapp}`;
+const phoneHref = telHref(publicConfig.storePhone);
+const emailHref = `mailto:${publicConfig.storeEmail}`;
+---
+
+<ContentPage
+  title="Shipping Policy"
+  description="How shipping charges and delivery for Bath Studio orders are confirmed on WhatsApp."
+  eyebrow="Policies"
+  heading="Shipping Policy"
+  lede="How shipping is confirmed for Bath Studio orders, and which delivery details are still being finalised."
+  draft
+>
+  <div class="prose">
+    <h2>When shipping is arranged</h2>
+    <p>
+      Orders on this site are enquiries until the team confirms them. Shipping is not added at
+      checkout. After you send your order on WhatsApp, the team confirms availability, shipping
+      charges and the final price with you before any payment.
+    </p>
+
+    <h2>Shipping charges</h2>
+    <p>
+      Shipping charges: <PendingFact value={POLICY_FACTS.shippingCharges} />. The charges that
+      apply to your order are confirmed on WhatsApp before you pay.
+    </p>
+
+    <h2>Delivery coverage</h2>
+    <p>
+      Where we deliver: <PendingFact value={POLICY_FACTS.shippingCoverage} />. We ask for your
+      PIN code at checkout as part of your order details.
+    </p>
+
+    <h2>Delivery time</h2>
+    <p>
+      Delivery time after payment: <PendingFact value={POLICY_FACTS.shippingTimeline} />.
+    </p>
+
+    <h2>Tracking</h2>
+    <p>Tracking details: <PendingFact value={POLICY_FACTS.shippingTracking} />.</p>
+
+    <h2>If something is wrong with a delivery</h2>
+    <p>
+      Contact the team on WhatsApp with your order number if something arrives damaged or is not
+      what you ordered. Claim window: <PendingFact value={POLICY_FACTS.damageClaimWindow} />.
+      See the <a href="/refund-policy">Refund &amp; Returns Policy</a>.
+    </p>
+
+    <p>
+      Shipping questions can go to <a href={whatsappHref} rel="noopener">WhatsApp</a>, by email at{' '}
+      <a href={emailHref}>{publicConfig.storeEmail}</a>, or by phone on{' '}
+      <a href={phoneHref}>{publicConfig.storePhone}</a>.
+    </p>
+  </div>
+</ContentPage>

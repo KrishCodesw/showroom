@@ -16,7 +16,10 @@
   "vars": {
     "STORE_NAME": "Bath Studio",
     "STORE_WHATSAPP": "918976040283",
-    "STORE_REPLY_HOURS": "As per availability",
+    "STORE_REPLY_HOURS": "Mon-Fri, 11:00 am - 5:00 pm",
+    "STORE_EMAIL": "contact@bathkart.in",
+    "STORE_PHONE": "+91 7700998513",
+    "STORE_ADDRESS": "3rd floor, 1266, Road No.3, Motial Nagar No.1 Goregaon (w), Mumbai-400062",
     "PUBLIC_SITE_URL": "https://bathware-store.krishjain-w.workers.dev",
     "ENVIRONMENT": "staging",
     "ACCESS_TEAM_DOMAIN": "",

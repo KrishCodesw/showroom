@@ -1,0 +1,80 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+import PendingFact from '../components/PendingFact.astro';
+import { POLICY_FACTS } from '../lib/policy-config';
+import { publicConfig, telHref } from '../lib/config';
+
+const whatsappHref = `https://wa.me/${publicConfig.storeWhatsapp}`;
+const phoneHref = telHref(publicConfig.storePhone);
+const emailHref = `mailto:${publicConfig.storeEmail}`;
+---
+
+<ContentPage
+  title="Privacy Policy"
+  description="What Bath Studio collects when you send an order enquiry, why we keep it and who can see it."
+  eyebrow="Policies"
+  heading="Privacy Policy"
+  lede="What Bath Studio collects when you send an order enquiry, why we keep it, and who can see it."
+  draft
+>
+  <div class="prose">
+    <h2>What we collect</h2>
+    <p>When you submit checkout, we collect:</p>
+    <ul>
+      <li>Your name, mobile number, PIN code, optional order note and optional GSTIN.</li>
+      <li>
+        The items, finishes and quantities in your order, and the prices shown when the order was
+        saved.
+      </li>
+      <li>The order number, order link and order status.</li>
+    </ul>
+    <p>
+      No account or login is needed to order. Your cart is stored in this browser's local storage
+      and your checkout draft in this browser session so they survive a refresh.
+    </p>
+
+    <h2>How we use it</h2>
+    <ul>
+      <li>To save your order and share the item list with our team on WhatsApp.</li>
+      <li>To confirm availability, shipping and the final price with you.</li>
+      <li>
+        To contact you about that order on WhatsApp or by phone, using the number you gave.
+      </li>
+      <li>To send a payment link after you approve the confirmed price.</li>
+    </ul>
+    <p>
+      The site itself does not take online payments and does not load advertising trackers or
+      third-party analytics scripts.
+    </p>
+
+    <h2>Who can see your details</h2>
+    <p>
+      Order details are available to the team handling orders. The order page you share in
+      WhatsApp shows only the order number, item photographs, codes, finishes, quantities, prices
+      and total. It does not show your name, phone number, PIN code, note or GSTIN, and it is
+      marked noindex.
+    </p>
+    <p>
+      The site runs on Cloudflare for hosting and the order database. Messages you send through
+      WhatsApp are handled by WhatsApp under its own terms.
+    </p>
+
+    <h2>How long we keep it</h2>
+    <p>How long we keep order details: <PendingFact value={POLICY_FACTS.privacyRetention} />.</p>
+
+    <h2>Your choices</h2>
+    <p>
+      To ask for a copy of the details linked to an order, or to ask for a correction or deletion,
+      contact us on <a href={whatsappHref} rel="noopener">WhatsApp</a>, by email at{' '}
+      <a href={emailHref}>{publicConfig.storeEmail}</a>, or by phone on{' '}
+      <a href={phoneHref}>{publicConfig.storePhone}</a>. Have your order number ready.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      If this policy changes, the updated version will be posted on this page. Effective date:{' '}
+      <PendingFact value={POLICY_FACTS.effectiveDate} />.
+    </p>
+  </div>
+</ContentPage>

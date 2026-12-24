@@ -1,0 +1,79 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+import PendingFact from '../components/PendingFact.astro';
+import { POLICY_FACTS } from '../lib/policy-config';
+import { publicConfig, telHref } from '../lib/config';
+
+const whatsappHref = `https://wa.me/${publicConfig.storeWhatsapp}`;
+const phoneHref = telHref(publicConfig.storePhone);
+const emailHref = `mailto:${publicConfig.storeEmail}`;
+---
+
+<ContentPage
+  title="Terms & Conditions"
+  description="Terms for browsing Bath Studio and sending an order enquiry."
+  eyebrow="Policies"
+  heading="Terms & Conditions"
+  lede="The terms that apply when you browse Bath Studio or send an order enquiry."
+  draft
+>
+  <div class="prose">
+    <h2>Using this site</h2>
+    <p>
+      This site lists bathroom and kitchen fittings for browsing and order enquiries. Product
+      details, prices and availability can change; the team confirms them with you before
+      payment.
+    </p>
+
+    <h2>Products, finishes and prices</h2>
+    <ul>
+      <li>Prices are shown in Indian Rupees (INR).</li>
+      <li>
+        Each finish or size with its own code and price is listed separately. Check the code,
+        finish and size on your list before sending it.
+      </li>
+      <li>
+        Photographs and product details are shown as supplied in the catalogue. Finish colours
+        can look different from screen to screen.
+      </li>
+      <li>
+        Checkout reads current prices from the catalogue. If a price changed after you added an
+        item, checkout shows the new price and asks you to confirm before saving the order.
+      </li>
+    </ul>
+
+    <h2>Orders are enquiries until confirmed</h2>
+    <p>
+      Sending your order on WhatsApp saves the order and opens a WhatsApp message for you to
+      send. A saved order is not a confirmed sale. The team checks availability, shipping and
+      the final price on WhatsApp before any payment.
+    </p>
+
+    <h2>Payment</h2>
+    <p>
+      This site does not collect payment. After confirming availability, shipping and the final
+      price with you, the team sends a payment link. See the{' '}
+      <a href="/shipping-policy">Shipping Policy</a> and{' '}
+      <a href="/refund-policy">Refund &amp; Returns Policy</a> for those parts of the order.
+    </p>
+
+    <h2>Governing law and jurisdiction</h2>
+    <p>Governing law and jurisdiction: <PendingFact value={POLICY_FACTS.jurisdiction} />.</p>
+
+    <h2>Contact</h2>
+    <p>
+      Questions about these terms can go to{' '}
+      <a href={whatsappHref} rel="noopener">WhatsApp</a>, by email at{' '}
+      <a href={emailHref}>{publicConfig.storeEmail}</a>, or by phone on{' '}
+      <a href={phoneHref}>{publicConfig.storePhone}</a>. Our address is{' '}
+      {publicConfig.storeAddress}.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      If these terms change, the updated version will be posted on this page. Effective date:{' '}
+      <PendingFact value={POLICY_FACTS.effectiveDate} />.
+    </p>
+  </div>
+</ContentPage>

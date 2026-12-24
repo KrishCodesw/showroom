@@ -1,0 +1,53 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+import PendingFact from '../components/PendingFact.astro';
+import { POLICY_FACTS } from '../lib/policy-config';
+import { publicConfig, telHref } from '../lib/config';
+
+const whatsappHref = `https://wa.me/${publicConfig.storeWhatsapp}`;
+const phoneHref = telHref(publicConfig.storePhone);
+const emailHref = `mailto:${publicConfig.storeEmail}`;
+---
+
+<ContentPage
+  title="Refund & Returns Policy"
+  description="Cancellations, returns and refunds for Bath Studio orders, with unconfirmed points marked."
+  eyebrow="Policies"
+  heading="Refund & Returns Policy"
+  lede="Cancellations, returns and refunds for Bath Studio orders, with the points still being checked marked clearly."
+  draft
+>
+  <div class="prose">
+    <h2>Before you pay</h2>
+    <p>
+      No payment is taken on this site. If you have sent an order enquiry and have not paid yet,
+      message the team on WhatsApp with your order number to cancel it.
+    </p>
+
+    <h2>Returns</h2>
+    <p>Return window: <PendingFact value={POLICY_FACTS.returnWindow} />.</p>
+    <p>Return conditions: <PendingFact value={POLICY_FACTS.returnConditions} />.</p>
+
+    <h2>Refunds</h2>
+    <p>
+      Refund timeline after an approved return or cancellation:{' '}
+      <PendingFact value={POLICY_FACTS.refundTimeline} />.
+    </p>
+    <p>Refund method: <PendingFact value={POLICY_FACTS.refundMethod} />.</p>
+
+    <h2>How to raise a request</h2>
+    <p>
+      Send your order number and what you would like reviewed to the team on{' '}
+      <a href={whatsappHref} rel="noopener">WhatsApp</a>, by email at{' '}
+      <a href={emailHref}>{publicConfig.storeEmail}</a>, or by phone on{' '}
+      <a href={phoneHref}>{publicConfig.storePhone}</a>. If an item arrived damaged, say so in the
+      message and the team will tell you what they need to look into it.
+    </p>
+
+    <p class="prose-links">
+      <a href="/shipping-policy">Shipping Policy</a>{' '}
+      <a href="/terms">Terms &amp; Conditions</a>
+    </p>
+  </div>
+</ContentPage>

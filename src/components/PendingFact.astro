@@ -1,0 +1,9 @@
+---
+interface Props {
+  value: string | null;
+}
+
+const { value } = Astro.props;
+---
+
+{value ?? <span class="tbc">To confirm</span>}

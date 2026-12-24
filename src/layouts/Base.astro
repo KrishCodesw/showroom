@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { publicConfig } from '../lib/config';
+import { publicConfig, telHref } from '../lib/config';
 import catalogueData from '../data/catalogue/catalogue.json';
 import CartLayer from '../components/CartLayer.astro';
 
@@ -43,6 +43,7 @@ const canonical = `${publicConfig.siteUrl}${path === '/' ? '' : path}`;
 const storeLabel = publicConfig.storeName;
 const socialTitle = ogTitle ?? title;
 const socialDescription = ogDescription ?? description;
+const contactPhoneHref = telHref(publicConfig.storePhone);
 ---
 
 <!doctype html>
@@ -159,7 +160,7 @@ const socialDescription = ogDescription ?? description;
 
     <footer class="site-footer">
       <div class="shell site-footer__inner">
-        <div>
+        <div class="site-footer__brand-col">
           <p class="site-footer__brand">{storeLabel}</p>
           <p class="site-footer__note">
             Bathroom and kitchen fittings. Prices in INR. No online payment —
@@ -177,13 +178,37 @@ const socialDescription = ogDescription ?? description;
         </div>
 
         <div>
-          <p class="site-footer__label">Enquiries</p>
+          <p class="site-footer__label">Company</p>
+          <ul class="site-footer__list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/faqs">FAQs</a></li>
+            <li><a href="/contact">Contact Us</a></li>
+            <li><a href="/search">Search by product code</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="site-footer__label">Policies</p>
+          <ul class="site-footer__list">
+            <li><a href="/policies">Policies</a></li>
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms &amp; Conditions</a></li>
+            <li><a href="/shipping-policy">Shipping Policy</a></li>
+            <li><a href="/refund-policy">Refund &amp; Returns Policy</a></li>
+          </ul>
+        </div>
+
+        <div class="site-footer__contact">
+          <p class="site-footer__label">Contact</p>
           <ul class="site-footer__list">
             <li>
               <a href={`https://wa.me/${publicConfig.storeWhatsapp}`} rel="noopener">WhatsApp us</a>
             </li>
-            <li><a href="/search">Search by product code</a></li>
-            <li class="muted">Reply hours: {publicConfig.storeReplyHours}</li>
+            <li><a href={`mailto:${publicConfig.storeEmail}`}>{publicConfig.storeEmail}</a></li>
+            <li><a href={contactPhoneHref}>{publicConfig.storePhone}</a></li>
+            <li>{publicConfig.storeReplyHours}</li>
+            <li><span class="site-footer__address">{publicConfig.storeAddress}</span></li>
           </ul>
         </div>
       </div>

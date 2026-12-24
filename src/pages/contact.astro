@@ -1,0 +1,52 @@
+---
+export const prerender = true;
+import ContentPage from '../components/ContentPage.astro';
+import { publicConfig, telHref } from '../lib/config';
+
+const whatsappHref = `https://wa.me/${publicConfig.storeWhatsapp}`;
+const whatsappDisplay = `+${publicConfig.storeWhatsapp}`;
+const phoneHref = telHref(publicConfig.storePhone);
+const emailHref = `mailto:${publicConfig.storeEmail}`;
+---
+
+<ContentPage
+  title="Contact Us"
+  description="Reach Bath Studio on WhatsApp, phone or email, or visit the team in Mumbai."
+  eyebrow="Contact"
+  heading="Contact Us"
+  lede="Questions about a product code, finish, size or an order you have already sent? Talk to the team."
+>
+  <div class="contact-actions">
+    <a class="button" href={whatsappHref} rel="noopener">Message on WhatsApp</a>
+    <a class="button button--quiet" href={phoneHref}>Call {publicConfig.storePhone}</a>
+  </div>
+
+  <dl class="contact-methods">
+    <div class="contact-method">
+      <dt>WhatsApp</dt>
+      <dd><a href={whatsappHref} rel="noopener">{whatsappDisplay}</a></dd>
+    </div>
+    <div class="contact-method">
+      <dt>Phone</dt>
+      <dd><a href={phoneHref}>{publicConfig.storePhone}</a></dd>
+    </div>
+    <div class="contact-method">
+      <dt>Email</dt>
+      <dd><a href={emailHref}>{publicConfig.storeEmail}</a></dd>
+    </div>
+    <div class="contact-method">
+      <dt>Hours</dt>
+      <dd>{publicConfig.storeReplyHours}</dd>
+    </div>
+    <div class="contact-method">
+      <dt>Address</dt>
+      <dd><address>{publicConfig.storeAddress}</address></dd>
+    </div>
+  </dl>
+
+  <p class="contact-note">
+    For an existing order, include the order number from your WhatsApp message. You can also{' '}
+    <a href="/search">search the catalogue by code</a> or read the{' '}
+    <a href="/faqs">FAQs</a>.
+  </p>
+</ContentPage>

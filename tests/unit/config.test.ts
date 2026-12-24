@@ -3,6 +3,7 @@ import {
   DEFAULT_SERVER_CONFIG,
   normalizeWhatsappNumber,
   parseConfig,
+  telHref,
   toPublicConfig,
 } from '../../src/lib/config';
 
@@ -17,6 +18,9 @@ describe('config', () => {
       STORE_NAME: '  Example Store  ',
       STORE_WHATSAPP: '+91 98765-43210',
       STORE_REPLY_HOURS: 'Mon-Sat, 10am-6pm',
+      STORE_EMAIL: '  hello@example.com  ',
+      STORE_PHONE: ' +91 98765 43210 ',
+      STORE_ADDRESS: '  12 Test Road, Mumbai  ',
       PUBLIC_SITE_URL: 'https://example.com/',
       ENVIRONMENT: 'staging',
       ORDER_RATE_LIMIT_MAX: '5',
@@ -28,6 +32,9 @@ describe('config', () => {
       storeName: 'Example Store',
       storeWhatsapp: '919876543210',
       storeReplyHours: 'Mon-Sat, 10am-6pm',
+      storeEmail: 'hello@example.com',
+      storePhone: '+91 98765 43210',
+      storeAddress: '12 Test Road, Mumbai',
       siteUrl: 'https://example.com',
       environment: 'staging',
       orderRateLimitMax: 5,
@@ -36,6 +43,8 @@ describe('config', () => {
       accessAud: 'aud-tag',
     });
     expect(normalizeWhatsappNumber('+91 (0) 00000 00000')).toBe('9100000000000');
+    expect(telHref('+91 77009 98513')).toBe('tel:+917700998513');
+    expect(telHref('080-1234-5678')).toBe('tel:08012345678');
   });
 
   it('rejects invalid values instead of silently falling back', () => {
@@ -60,7 +69,10 @@ describe('config', () => {
     expect(Object.keys(publicConfig).sort()).toEqual([
       'environment',
       'siteUrl',
+      'storeAddress',
+      'storeEmail',
       'storeName',
+      'storePhone',
       'storeReplyHours',
       'storeWhatsapp',
     ]);
